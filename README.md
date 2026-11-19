@@ -11,6 +11,7 @@ Open `dist/index.html` in a browser, or from the repository root run `python3 -m
 - `dist/index.html` — page content
 - `dist/styles.css` — responsive styling
 - `dist/script.js` — sample club data and filtering
+- `dist/favicon.svg` — simple prototype favicon
 - `dist/assets/wlsa-students.jpg` — photo sourced from [WLSA's homepage](https://www.wlsash.org.cn/) for this prototype
 
 ## Next steps for collaborators
@@ -19,5 +20,7 @@ Open `dist/index.html` in a browser, or from the repository root run `python3 -m
 2. Replace sample entries in `dist/script.js` with verified data.
 3. Decide how students should request updates and who will maintain the directory.
 4. Add club profile pages and a real joining process only after the content and workflow are agreed.
+
+The prototype currently lets visitors search, filter, open sample profiles, and save a shortlist in their own browser. It does not collect submissions or personal information.
 
 This project is independent student work and is not affiliated with or endorsed by WLSA Shanghai Academy.
