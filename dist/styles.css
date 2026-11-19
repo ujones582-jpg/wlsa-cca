@@ -48,15 +48,6 @@ button {
   padding-left: 38px;
   padding-right: 38px;
 }
-.notice {
-  background: var(--navy);
-  color: #e8efff;
-  text-align: center;
-  padding: 7px 20px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .header {
   height: 88px;
   padding: 0 38px;
