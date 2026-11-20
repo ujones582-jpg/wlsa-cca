@@ -759,3 +759,101 @@ button {
     padding: 13px 18px;
   }
 }
+
+/* Verified school context and next step */
+.school-context {
+  background: #0b2553;
+  color: white;
+}
+.context-grid {
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  gap: 80px;
+  align-items: center;
+  padding-top: 68px;
+  padding-bottom: 72px;
+}
+.context-number {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(120px, 17vw, 230px);
+  letter-spacing: -0.09em;
+  line-height: 0.9;
+  color: #f3f6fc;
+  white-space: nowrap;
+}
+.context-number span {
+  font-size: 0.53em;
+  vertical-align: 0.28em;
+  margin-left: 0.05em;
+}
+.school-context h2,
+.start-club h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  margin: 0;
+}
+.school-context p {
+  color: #d9e4f4;
+  font-size: 17px;
+  max-width: 600px;
+  margin: 19px 0 22px;
+}
+.school-context a,
+.start-club a {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+}
+.school-context a:hover,
+.start-club a:hover {
+  opacity: 0.75;
+}
+.start-club {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 90px;
+  align-items: center;
+  padding-top: 76px;
+  padding-bottom: 82px;
+  border-top: 1px solid var(--line);
+}
+.start-club p {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+  max-width: 500px;
+}
+.start-club a {
+  color: var(--navy);
+}
+@media (max-width: 850px) {
+  .context-grid {
+    gap: 38px;
+  }
+  .start-club {
+    gap: 45px;
+  }
+}
+@media (max-width: 620px) {
+  .context-grid,
+  .start-club {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .context-grid {
+    padding-top: 56px;
+    padding-bottom: 62px;
+  }
+  .context-number {
+    font-size: 114px;
+  }
+  .start-club {
+    padding-top: 60px;
+    padding-bottom: 64px;
+  }
+}

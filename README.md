@@ -24,3 +24,10 @@ Open `dist/index.html` in a browser, or from the repository root run `python3 -m
 The prototype currently lets visitors search, filter, open sample profiles, and save a shortlist in their own browser. It does not collect submissions or personal information.
 
 This project is independent student work and is not affiliated with or endorsed by WLSA Shanghai Academy.
+
+## Sources for school context
+
+- [WLSA's introduction](https://www.wlsash.org.cn/about/intro) describes the breadth of student-led organizations and activity areas.
+- [WLSA's admissions FAQ](https://www.wlsash.org.cn/admissions/faqs) describes how students can propose a new club or special activity.
+
+These sources support the school-wide context on the page. They do not verify any of the six example club profiles.
