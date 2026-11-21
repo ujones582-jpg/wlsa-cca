@@ -162,7 +162,7 @@ function render() {
   empty.hidden = visible.length !== 0;
 }
 
-function openClub(id) {
+function openClub(id, updateUrl = true) {
   const club = clubs.find((item) => item.id === id);
   if (!club) return;
   dialogContent.innerHTML = `
@@ -173,8 +173,24 @@ function openClub(id) {
     <div class="dialog-grid"><div><h3>What you might do</h3><ul>${club.activities.map((activity) => `<li>${activity}</li>`).join("")}</ul></div>
     <div><h3>Could be great for</h3><p>${club.goodFor}</p></div></div>
     <p class="dialog-disclaimer">This profile is illustrative. Meeting times, contacts, and availability have not been confirmed.</p>
-    <button class="dialog-save" type="button" data-dialog-save="${club.id}" aria-pressed="${saved.has(club.id)}">${saved.has(club.id) ? "Remove from saved" : "Save this idea"}</button>`;
-  dialog.showModal();
+    <div class="dialog-actions">
+      <button class="dialog-save" type="button" data-dialog-save="${club.id}" aria-pressed="${saved.has(club.id)}">${saved.has(club.id) ? "Remove from saved" : "Save this idea"}</button>
+      <button class="dialog-copy" type="button" data-copy="${club.id}">Copy profile link</button>
+    </div>
+    <p class="copy-status" role="status" aria-live="polite"></p>`;
+  dialog.dataset.clubId = id;
+  if (!dialog.open) dialog.showModal();
+  if (updateUrl) history.pushState({ wlsaClub: id }, "", `#club/${id}`);
+}
+
+function syncProfileFromUrl() {
+  const id = location.hash.startsWith("#club/") ? location.hash.slice(6) : null;
+  if (clubs.some((club) => club.id === id)) {
+    if (!dialog.open || dialog.dataset.clubId !== id) openClub(id, false);
+  } else if (dialog.open) {
+    dialog.dataset.closedFromHistory = "true";
+    dialog.close();
+  }
 }
 
 search.addEventListener("input", render);
@@ -195,15 +211,39 @@ cards.addEventListener("click", (event) => {
   if (open) openClub(open.dataset.open);
   if (save) saveClub(save.dataset.save);
 });
-dialog.addEventListener("click", (event) => {
+dialog.addEventListener("click", async (event) => {
   const save = event.target.closest("[data-dialog-save]");
   if (save) saveClub(save.dataset.dialogSave);
+  const copy = event.target.closest("[data-copy]");
+  if (copy) {
+    const link = new URL(location.href);
+    link.hash = `club/${copy.dataset.copy}`;
+    const status = dialog.querySelector(".copy-status");
+    try {
+      await navigator.clipboard.writeText(link.href);
+      status.textContent = "Link copied. This is a sample profile.";
+    } catch {
+      status.textContent = "Copy the link from your browser's address bar.";
+    }
+  }
   if (event.target === dialog || event.target.closest(".dialog-close"))
     dialog.close();
 });
+dialog.addEventListener("close", () => {
+  if (dialog.dataset.closedFromHistory === "true") {
+    delete dialog.dataset.closedFromHistory;
+    return;
+  }
+  if (!location.hash.startsWith("#club/")) return;
+  if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
+  else history.replaceState(null, "", "#explore");
+});
+window.addEventListener("popstate", syncProfileFromUrl);
+window.addEventListener("hashchange", syncProfileFromUrl);
 document.querySelectorAll(".mobile-nav a").forEach((link) =>
   link.addEventListener("click", () => {
     document.querySelector(".mobile-nav").open = false;
   }),
 );
 render();
+syncProfileFromUrl();

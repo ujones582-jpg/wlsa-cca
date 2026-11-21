@@ -857,3 +857,26 @@ button {
     padding-bottom: 64px;
   }
 }
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dialog-copy {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--navy);
+  padding: 11px 17px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.dialog-copy:hover {
+  background: var(--soft);
+}
+.copy-status {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 1.4em;
+  margin: 10px 0 0;
+}

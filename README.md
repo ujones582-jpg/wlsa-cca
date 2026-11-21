@@ -4,7 +4,7 @@ A student-made concept for exploring co-curricular activities (clubs) at WLSA Sh
 
 ## Run locally
 
-Open `dist/index.html` in a browser, or from the repository root run `python3 -m http.server 8000 --directory dist` and visit `http://localhost:8000`.
+From the repository root, run `python3 -m http.server 8000 --directory dist` and visit `http://localhost:8000`.
 
 ## Project structure
 
@@ -21,7 +21,7 @@ Open `dist/index.html` in a browser, or from the repository root run `python3 -m
 3. Decide how students should request updates and who will maintain the directory.
 4. Add club profile pages and a real joining process only after the content and workflow are agreed.
 
-The prototype currently lets visitors search, filter, open sample profiles, and save a shortlist in their own browser. It does not collect submissions or personal information.
+The prototype currently lets visitors search, filter, open shareable sample profiles, and save a shortlist in their own browser. It does not collect submissions or personal information.
 
 This project is independent student work and is not affiliated with or endorsed by WLSA Shanghai Academy.
 
