@@ -247,3 +247,41 @@ document.querySelectorAll(".mobile-nav a").forEach((link) =>
 );
 render();
 syncProfileFromUrl();
+
+const draftForm = document.querySelector("#draft-form");
+const draftPreview = document.querySelector("#draft-preview");
+const draftCopyStatus = document.querySelector("#draft-copy-status");
+let draftText = "";
+
+draftForm.addEventListener("input", () => {
+  draftPreview.hidden = true;
+  draftCopyStatus.textContent = "";
+});
+
+draftForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const values = new FormData(draftForm);
+  const name = String(values.get("name") || "").trim();
+  const category = String(values.get("category") || "").trim();
+  const description = String(values.get("description") || "").trim();
+  if (!name || !category || !description) return;
+
+  document.querySelector("#draft-preview-name").textContent = name;
+  document.querySelector("#draft-preview-category").textContent = category;
+  document.querySelector("#draft-preview-description").textContent =
+    description;
+  draftText = `Club name: ${name}\nInterest area: ${category}\nWhat members do: ${description}\n\nDraft only — not submitted to WLSA.`;
+  draftCopyStatus.textContent = "";
+  draftPreview.hidden = false;
+  draftPreview.scrollIntoView({ block: "nearest" });
+});
+
+document.querySelector("#copy-draft").addEventListener("click", async () => {
+  if (!draftText) return;
+  try {
+    await navigator.clipboard.writeText(draftText);
+    draftCopyStatus.textContent = "Draft copied.";
+  } catch {
+    draftCopyStatus.textContent = "Copy unavailable; select the preview text.";
+  }
+});

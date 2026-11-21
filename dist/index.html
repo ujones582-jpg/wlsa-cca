@@ -205,6 +205,66 @@
             rel="noopener"
             >See WLSA’s CCA information</a
           >
+          <a class="draft-jump" href="#draft">Sketch a sample profile</a>
+        </div>
+      </section>
+      <section class="draft-section" id="draft" aria-labelledby="draft-title">
+        <div class="wrap draft-layout">
+          <div class="draft-intro">
+            <div class="eyebrow">TRY THE IDEA</div>
+            <h2 id="draft-title">Sketch a club profile.</h2>
+            <p>
+              Give a club an identity in a few lines. This is a local preview:
+              nothing is submitted, saved, or sent to WLSA.
+            </p>
+          </div>
+          <form id="draft-form" class="draft-form">
+            <label for="draft-name">Club name</label>
+            <input
+              id="draft-name"
+              name="name"
+              maxlength="60"
+              placeholder="e.g. Film Circle"
+              required
+            />
+            <label for="draft-category">Interest area</label>
+            <select id="draft-category" name="category" required>
+              <option value="" disabled selected>Choose an area</option>
+              <option>Arts</option>
+              <option>STEM</option>
+              <option>Service</option>
+              <option>Ideas</option>
+              <option>Sports</option>
+              <option>Other</option>
+            </select>
+            <label for="draft-description">What would members do?</label>
+            <textarea
+              id="draft-description"
+              name="description"
+              rows="4"
+              maxlength="240"
+              placeholder="Describe the club in one or two sentences"
+              required
+            ></textarea>
+            <button type="submit">Preview draft</button>
+          </form>
+          <div
+            id="draft-preview"
+            class="draft-preview"
+            hidden
+            aria-live="polite"
+          >
+            <div>
+              <div class="eyebrow">YOUR UNSAVED DRAFT</div>
+              <span id="draft-preview-category"></span>
+              <h3 id="draft-preview-name"></h3>
+              <p id="draft-preview-description"></p>
+            </div>
+            <div class="draft-preview-actions">
+              <button id="copy-draft" type="button">Copy draft text</button>
+              <span id="draft-copy-status" role="status"></span>
+            </div>
+          </div>
         </div>
       </section>
       <section class="closing">
