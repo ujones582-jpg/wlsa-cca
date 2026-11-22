@@ -214,8 +214,8 @@
             <div class="eyebrow">TRY THE IDEA</div>
             <h2 id="draft-title">Sketch a club profile.</h2>
             <p>
-              Give a club an identity in a few lines. This is a local preview:
-              nothing is submitted, saved, or sent to WLSA.
+              Give a club an identity in a few lines. Save a draft in this
+              browser, then copy it to share yourself. Nothing is sent to WLSA.
             </p>
           </div>
           <form id="draft-form" class="draft-form">
@@ -246,7 +246,12 @@
               placeholder="Describe the club in one or two sentences"
               required
             ></textarea>
-            <button type="submit">Preview draft</button>
+            <div class="draft-form-actions">
+              <button id="preview-draft" type="submit">Preview draft</button>
+              <button id="cancel-draft-edit" type="button" hidden>
+                Cancel edit
+              </button>
+            </div>
           </form>
           <div
             id="draft-preview"
@@ -255,14 +260,38 @@
             aria-live="polite"
           >
             <div>
-              <div class="eyebrow">YOUR UNSAVED DRAFT</div>
+              <div class="eyebrow">YOUR DRAFT PREVIEW</div>
               <span id="draft-preview-category"></span>
               <h3 id="draft-preview-name"></h3>
               <p id="draft-preview-description"></p>
             </div>
             <div class="draft-preview-actions">
+              <button id="save-draft" type="button">
+                Save in this browser
+              </button>
               <button id="copy-draft" type="button">Copy draft text</button>
               <span id="draft-copy-status" role="status"></span>
+            </div>
+          </div>
+          <div class="saved-drafts" aria-labelledby="saved-drafts-title">
+            <div class="saved-drafts-heading">
+              <div>
+                <div class="eyebrow">BROWSER-ONLY WORKSPACE</div>
+                <h3 id="saved-drafts-title">
+                  My drafts <span id="draft-count">0</span>
+                </h3>
+              </div>
+              <p>
+                Only you can see these on this browser. Copy a draft to share
+                it.
+              </p>
+            </div>
+            <div id="draft-list" class="draft-list"></div>
+            <div class="draft-status" role="status">
+              <span id="draft-status-text"></span
+              ><button id="undo-remove" type="button" hidden>
+                Undo remove
+              </button>
             </div>
           </div>
         </div>

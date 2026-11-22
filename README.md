@@ -21,7 +21,7 @@ From the repository root, run `python3 -m http.server 8000 --directory dist` and
 3. Decide how students should request updates and who will maintain the directory.
 4. Add club profile pages and a real joining process only after the content and workflow are agreed.
 
-The prototype currently lets visitors search, filter, open shareable sample profiles, and save a shortlist in their own browser. Visitors can also preview and copy a club profile draft. The draft is not saved or sent anywhere. The site does not collect submissions or personal information.
+The prototype currently lets visitors search, filter, open shareable sample profiles, and save a shortlist in their own browser. Visitors can also preview, save, edit, remove, and copy club profile drafts. Drafts stay in the current browser through local storage; they are not submitted or synced to the school or another device.
 
 This project is independent student work and is not affiliated with or endorsed by WLSA Shanghai Academy.
 

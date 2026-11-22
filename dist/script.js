@@ -251,11 +251,100 @@ syncProfileFromUrl();
 const draftForm = document.querySelector("#draft-form");
 const draftPreview = document.querySelector("#draft-preview");
 const draftCopyStatus = document.querySelector("#draft-copy-status");
+const draftList = document.querySelector("#draft-list");
+const draftStatus = document.querySelector("#draft-status-text");
+const undoRemove = document.querySelector("#undo-remove");
+const draftStorageKey = "wlsa-cca-local-drafts";
+const draftCategories = ["Arts", "STEM", "Service", "Ideas", "Sports", "Other"];
 let draftText = "";
+let previewDraft = null;
+let editingId = null;
+let removedDraft = null;
+let localDrafts = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem(draftStorageKey) || "[]");
+  if (Array.isArray(stored))
+    localDrafts = stored
+      .filter(
+        (item) =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.name === "string" &&
+          item.name.length <= 60 &&
+          draftCategories.includes(item.category) &&
+          typeof item.description === "string" &&
+          item.description.length <= 240,
+      )
+      .slice(0, 50);
+} catch {
+  /* The form still works when browser storage is unavailable. */
+}
+
+function persistDrafts(next) {
+  try {
+    localStorage.setItem(draftStorageKey, JSON.stringify(next));
+    localDrafts = next;
+    return true;
+  } catch {
+    draftStatus.textContent =
+      "Could not save in this browser. Copy the draft text instead.";
+    return false;
+  }
+}
+
+function renderDrafts() {
+  draftList.replaceChildren();
+  document.querySelector("#draft-count").textContent = localDrafts.length;
+  if (!localDrafts.length) {
+    const empty = document.createElement("p");
+    empty.className = "draft-list-empty";
+    empty.textContent = "No drafts saved yet. Make a preview above to begin.";
+    draftList.append(empty);
+    return;
+  }
+  localDrafts.forEach((draft) => {
+    const card = document.createElement("article");
+    card.className = "saved-draft-card";
+    const category = document.createElement("span");
+    category.className = "card-tag";
+    category.textContent = `${draft.category} · Local draft`;
+    const name = document.createElement("h4");
+    name.textContent = draft.name;
+    const description = document.createElement("p");
+    description.textContent = draft.description;
+    const actions = document.createElement("div");
+    actions.className = "saved-draft-actions";
+    for (const [action, label] of [
+      ["edit", "Edit"],
+      ["remove", "Remove"],
+    ]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.draftAction = action;
+      button.dataset.draftId = draft.id;
+      button.textContent = label;
+      actions.append(button);
+    }
+    card.append(category, name, description, actions);
+    draftList.append(card);
+  });
+}
+
+function resetDraftForm() {
+  draftForm.reset();
+  editingId = null;
+  previewDraft = null;
+  draftText = "";
+  draftPreview.hidden = true;
+  document.querySelector("#preview-draft").textContent = "Preview draft";
+  document.querySelector("#cancel-draft-edit").hidden = true;
+}
 
 draftForm.addEventListener("input", () => {
   draftPreview.hidden = true;
   draftCopyStatus.textContent = "";
+  previewDraft = null;
 });
 
 draftForm.addEventListener("submit", (event) => {
@@ -264,16 +353,81 @@ draftForm.addEventListener("submit", (event) => {
   const name = String(values.get("name") || "").trim();
   const category = String(values.get("category") || "").trim();
   const description = String(values.get("description") || "").trim();
-  if (!name || !category || !description) return;
+  if (!name || !draftCategories.includes(category) || !description) return;
 
+  previewDraft = {
+    id: editingId || crypto.randomUUID(),
+    name,
+    category,
+    description,
+  };
   document.querySelector("#draft-preview-name").textContent = name;
   document.querySelector("#draft-preview-category").textContent = category;
   document.querySelector("#draft-preview-description").textContent =
     description;
-  draftText = `Club name: ${name}\nInterest area: ${category}\nWhat members do: ${description}\n\nDraft only — not submitted to WLSA.`;
+  draftText = `Club name: ${name}\nInterest area: ${category}\nWhat members do: ${description}\n\nBrowser draft — not submitted to WLSA.`;
   draftCopyStatus.textContent = "";
   draftPreview.hidden = false;
   draftPreview.scrollIntoView({ block: "nearest" });
+});
+
+document.querySelector("#save-draft").addEventListener("click", () => {
+  if (!previewDraft) return;
+  const next = editingId
+    ? localDrafts.map((item) => (item.id === editingId ? previewDraft : item))
+    : [previewDraft, ...localDrafts].slice(0, 50);
+  if (!persistDrafts(next)) return;
+  removedDraft = null;
+  undoRemove.hidden = true;
+  draftStatus.textContent = "Draft saved in this browser.";
+  renderDrafts();
+  resetDraftForm();
+  document.querySelector(".saved-drafts").scrollIntoView({ block: "nearest" });
+});
+
+document
+  .querySelector("#cancel-draft-edit")
+  .addEventListener("click", resetDraftForm);
+
+draftList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-draft-action]");
+  if (!button) return;
+  const index = localDrafts.findIndex(
+    (item) => item.id === button.dataset.draftId,
+  );
+  if (index < 0) return;
+  const draft = localDrafts[index];
+  if (button.dataset.draftAction === "edit") {
+    editingId = draft.id;
+    draftForm.elements.namedItem("name").value = draft.name;
+    draftForm.elements.namedItem("category").value = draft.category;
+    draftForm.elements.namedItem("description").value = draft.description;
+    draftPreview.hidden = true;
+    document.querySelector("#preview-draft").textContent = "Preview changes";
+    document.querySelector("#cancel-draft-edit").hidden = false;
+    draftStatus.textContent = `Editing ${draft.name}. Preview and save your changes.`;
+    draftForm.scrollIntoView({ block: "center" });
+    draftForm.elements.name.focus();
+  } else if (button.dataset.draftAction === "remove") {
+    if (!persistDrafts(localDrafts.filter((item) => item.id !== draft.id)))
+      return;
+    removedDraft = { draft, index };
+    if (editingId === draft.id) resetDraftForm();
+    renderDrafts();
+    draftStatus.textContent = `${draft.name} removed from this browser.`;
+    undoRemove.hidden = false;
+  }
+});
+
+undoRemove.addEventListener("click", () => {
+  if (!removedDraft) return;
+  const next = [...localDrafts];
+  next.splice(removedDraft.index, 0, removedDraft.draft);
+  if (!persistDrafts(next)) return;
+  removedDraft = null;
+  undoRemove.hidden = true;
+  draftStatus.textContent = "Draft restored.";
+  renderDrafts();
 });
 
 document.querySelector("#copy-draft").addEventListener("click", async () => {
@@ -285,3 +439,4 @@ document.querySelector("#copy-draft").addEventListener("click", async () => {
     draftCopyStatus.textContent = "Copy unavailable; select the preview text.";
   }
 });
+renderDrafts();
