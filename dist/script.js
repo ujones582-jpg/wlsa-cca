@@ -144,12 +144,16 @@ function render() {
   cards.innerHTML = visible
     .map(
       (club) => `
-    <article class="card">
-      <div class="card-art" style="background:${club.color}" aria-hidden="true"><span>${club.symbol}</span></div>
-      <div class="card-body"><div class="card-tag">${club.category} · Sample club</div>
-        <h3>${club.name}</h3><p>${club.description}</p></div>
-      <div class="card-footer"><button type="button" data-open="${club.id}">View profile</button>
-        <button class="save-button" type="button" data-save="${club.id}" aria-pressed="${saved.has(club.id)}" aria-label="${saved.has(club.id) ? "Remove" : "Save"} ${club.name}">${saved.has(club.id) ? "♥ Saved" : "♡ Save"}</button></div>
+    <article class="club-row">
+      <div class="club-row-content">
+        <span class="club-row-category">${club.category}</span>
+        <h3>${club.name}</h3>
+        <p>${club.description}</p>
+      </div>
+      <div class="club-row-actions">
+        <button type="button" data-open="${club.id}">View details</button>
+        <button class="save-button" type="button" data-save="${club.id}" aria-pressed="${saved.has(club.id)}" aria-label="${saved.has(club.id) ? "Remove" : "Save"} ${club.name}">${saved.has(club.id) ? "Saved" : "Save"}</button>
+      </div>
     </article>`,
     )
     .join("");
@@ -166,8 +170,7 @@ function openClub(id, updateUrl = true) {
   const club = clubs.find((item) => item.id === id);
   if (!club) return;
   dialogContent.innerHTML = `
-    <div class="dialog-art" style="background:${club.color}" aria-hidden="true">${club.symbol}</div>
-    <p class="card-tag">${club.category} · Example concept</p>
+    <p class="club-row-category">${club.category} / Example</p>
     <h2 id="dialog-title">${club.name}</h2>
     <p class="dialog-description">${club.description}</p>
     <div class="dialog-grid"><div><h3>What you might do</h3><ul>${club.activities.map((activity) => `<li>${activity}</li>`).join("")}</ul></div>
@@ -337,7 +340,7 @@ function resetDraftForm() {
   previewDraft = null;
   draftText = "";
   draftPreview.hidden = true;
-  document.querySelector("#preview-draft").textContent = "Preview draft";
+  document.querySelector("#preview-draft").textContent = "Preview listing";
   document.querySelector("#cancel-draft-edit").hidden = true;
 }
 

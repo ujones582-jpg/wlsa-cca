@@ -5,107 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A student-made prototype for exploring co-curricular activities at WLSA Shanghai Academy."
+      content="A student-built prototype for exploring clubs at WLSA Shanghai Academy."
     />
-    <title>WLSA CCA — Find your people</title>
+    <title>WLSA Clubs — Student prototype</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="header">
-      <a class="brand" href="#top" aria-label="WLSA CCA home"
-        ><span class="brand-mark">W<span class="brand-rule"></span></span
-        ><span class="brand-text"
-          ><strong>WLSA</strong><small>CCA / CLUBS</small></span
-        ></a
+    <header class="header" id="top">
+      <a class="brand" href="#top" aria-label="WLSA Clubs home"
+        ><strong>WLSA</strong><span>Clubs</span></a
       >
       <nav aria-label="Main navigation">
-        <a href="#explore">Explore clubs</a><a href="#how">How it works</a
-        ><a href="#about">About</a>
+        <a href="#explore">Browse clubs</a><a href="#draft">Draft a listing</a
+        ><a href="#about">About this project</a>
       </nav>
-      <a class="header-link" href="#explore">Find a club</a>
       <details class="mobile-nav">
         <summary>Menu</summary>
         <div>
-          <a href="#explore">Explore clubs</a><a href="#how">How it works</a
-          ><a href="#about">About</a>
+          <a href="#explore">Browse clubs</a><a href="#draft">Draft a listing</a
+          ><a href="#about">About this project</a>
         </div>
       </details>
     </header>
     <main id="main">
-      <section class="hero" id="top">
-        <div
-          class="hero-image"
-          role="img"
-          aria-label="WLSA students working together in a science lab"
-        ></div>
-        <div class="hero-shade"></div>
-        <div class="hero-content">
-          <div class="eyebrow light">
-            <span class="eyebrow-line"></span> CAMPUS LIFE, YOUR WAY
-          </div>
-          <h1>Find your<br /><em>people.</em></h1>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="section-label">Student project / WLSA Shanghai Academy</p>
+          <h1 id="hero-title">A place to find your next club.</h1>
           <p>
-            A starting point for discovering ideas, interests, and communities
-            beyond the classroom at WLSA.
+            This is a prototype club directory. Browse example listings, save
+            ideas, or draft a profile for a club you know.
           </p>
-          <a class="button white" href="#explore">Explore sample clubs</a>
+          <a class="primary-link" href="#explore">Browse example clubs</a>
         </div>
-        <div class="hero-index">
-          WLSA SHANGHAI ACADEMY <span> / </span> CCA CONCEPT
-        </div>
+        <img
+          src="assets/wlsa-students.jpg"
+          alt="WLSA students working together in a science lab"
+          width="1800"
+          height="1200"
+        />
       </section>
-      <section class="intro wrap" id="about">
+      <section class="context wrap" id="about" aria-labelledby="context-title">
         <div>
-          <div class="eyebrow">BEYOND THE CLASSROOM</div>
-          <h2>There’s more to<br />the school day.</h2>
+          <h2 id="context-title">Club life at WLSA</h2>
         </div>
-        <div class="intro-right">
+        <div>
           <p>
-            From making something together to trying a subject you’ve never
-            explored, clubs can be where a school starts to feel like your
-            community.
+            WLSA says it has more than 100 student-led organizations across
+            grades and programs, including activities in arts, athletics,
+            languages, service, and technology. The listings in this prototype
+            are examples, not the school’s current roster.
           </p>
-          <p class="muted">
-            This is an independent student prototype inspired by WLSA’s
-            campus-life spirit. Club information below is illustrative and
-            awaits confirmation.
-          </p>
+          <a
+            href="https://www.wlsash.org.cn/about/intro"
+            target="_blank"
+            rel="noopener"
+            >Read WLSA’s campus-life information</a
+          >
         </div>
       </section>
-      <section class="school-context" aria-labelledby="school-context-title">
-        <div class="wrap context-grid">
-          <div class="context-number" aria-hidden="true">100<span>+</span></div>
-          <div>
-            <div class="eyebrow light">CLUB LIFE AT WLSA</div>
-            <h2 id="school-context-title">A lot to explore, together.</h2>
-            <p>
-              WLSA reports more than 100 student-led organizations across grades
-              and programs. Their activities span the arts, athletics,
-              languages, academic enrichment, community service, and emerging
-              technologies.
-            </p>
-            <a
-              href="https://www.wlsash.org.cn/about/intro"
-              target="_blank"
-              rel="noopener"
-              >Read about campus life on WLSA’s site</a
-            >
-          </div>
-        </div>
-      </section>
-      <section class="explore" id="explore">
+      <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
-          <div class="section-heading">
+          <div class="section-head">
             <div>
-              <div class="eyebrow">EXPLORE WHAT’S POSSIBLE</div>
-              <h2>Find a place to start.</h2>
+              <h2 id="explore-title">Example clubs</h2>
             </div>
             <p>
-              Browse these example club concepts. Open a profile to see what
-              each could be like.
+              Use these sample listings to try the directory. Club names and
+              details need verification before this becomes a real guide.
             </p>
           </div>
           <div class="toolbar">
@@ -114,8 +84,8 @@
               ><input
                 id="search"
                 type="search"
-                placeholder="Search sample clubs"
-                aria-label="Search sample clubs"
+                placeholder="Search by name or interest"
+                aria-label="Search example clubs"
             /></label>
             <div class="filters" role="group" aria-label="Filter by interest">
               <button class="active" data-filter="All" aria-pressed="true">
@@ -134,8 +104,7 @@
           <div class="cards" id="cards"></div>
           <div class="empty" id="empty" hidden></div>
           <p class="saved-note">
-            Your saved sample clubs stay in this browser only. No account or
-            sign-up is needed.
+            Saved examples stay in this browser. No account is needed.
           </p>
         </div>
       </section>
@@ -145,7 +114,7 @@
         aria-labelledby="dialog-title"
       >
         <div class="dialog-top">
-          <span class="eyebrow">SAMPLE CLUB PROFILE</span
+          <span>Example club profile</span
           ><button
             class="dialog-close"
             type="button"
@@ -156,79 +125,37 @@
         </div>
         <div id="dialog-content"></div>
       </dialog>
-      <section class="how wrap" id="how">
-        <div>
-          <div class="eyebrow">A SIMPLE BEGINNING</div>
-          <h2>Explore.<br />Save. Verify.</h2>
-        </div>
-        <div class="steps">
-          <div>
-            <span>01</span>
-            <h3>Explore an interest</h3>
-            <p>
-              Search the example profiles to see which kinds of activity catch
-              your attention.
-            </p>
-          </div>
-          <div>
-            <span>02</span>
-            <h3>Keep a shortlist</h3>
-            <p>
-              Save a few ideas to compare later. Your shortlist stays in this
-              browser.
-            </p>
-          </div>
-          <div>
-            <span>03</span>
-            <h3>Check what is real</h3>
-            <p>
-              Ask the school about current clubs and joining details before
-              making plans.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section class="start-club wrap" aria-labelledby="start-club-title">
-        <div>
-          <div class="eyebrow">HAVE A NEW IDEA?</div>
-          <h2 id="start-club-title">Start something of your own.</h2>
-        </div>
-        <div>
-          <p>
-            WLSA says students can propose a new club or special activity with a
-            clear theme, a plan, and interest from other students. Check the
-            school’s guidance for the current process.
-          </p>
-          <a
-            href="https://www.wlsash.org.cn/admissions/faqs"
-            target="_blank"
-            rel="noopener"
-            >See WLSA’s CCA information</a
-          >
-          <a class="draft-jump" href="#draft">Sketch a sample profile</a>
-        </div>
-      </section>
       <section class="draft-section" id="draft" aria-labelledby="draft-title">
         <div class="wrap draft-layout">
           <div class="draft-intro">
-            <div class="eyebrow">TRY THE IDEA</div>
-            <h2 id="draft-title">Sketch a club profile.</h2>
+            <h2 id="draft-title">Draft a club listing</h2>
             <p>
-              Give a club an identity in a few lines. Save a draft in this
-              browser, then copy it to share yourself. Nothing is sent to WLSA.
+              Write a short description, then save it in this browser or copy it
+              to share with your partner. Nothing here is sent to WLSA.
+            </p>
+            <p>
+              WLSA says students can propose new clubs with a theme, plan, and
+              student interest.
+              <a
+                href="https://www.wlsash.org.cn/admissions/faqs"
+                target="_blank"
+                rel="noopener"
+                >Check the school’s CCA guidance</a
+              >
+              for the current process.
             </p>
           </div>
           <form id="draft-form" class="draft-form">
-            <label for="draft-name">Club name</label>
-            <input
+            <label for="draft-name">Club name</label
+            ><input
               id="draft-name"
               name="name"
               maxlength="60"
               placeholder="e.g. Film Circle"
               required
             />
-            <label for="draft-category">Interest area</label>
-            <select id="draft-category" name="category" required>
+            <label for="draft-category">Interest area</label
+            ><select id="draft-category" name="category" required>
               <option value="" disabled selected>Choose an area</option>
               <option>Arts</option>
               <option>STEM</option>
@@ -237,18 +164,18 @@
               <option>Sports</option>
               <option>Other</option>
             </select>
-            <label for="draft-description">What would members do?</label>
-            <textarea
+            <label for="draft-description">What would members do?</label
+            ><textarea
               id="draft-description"
               name="description"
               rows="4"
               maxlength="240"
-              placeholder="Describe the club in one or two sentences"
+              placeholder="One or two sentences is enough"
               required
             ></textarea>
             <div class="draft-form-actions">
-              <button id="preview-draft" type="submit">Preview draft</button>
-              <button id="cancel-draft-edit" type="button" hidden>
+              <button id="preview-draft" type="submit">Preview listing</button
+              ><button id="cancel-draft-edit" type="button" hidden>
                 Cancel edit
               </button>
             </div>
@@ -260,30 +187,27 @@
             aria-live="polite"
           >
             <div>
-              <div class="eyebrow">YOUR DRAFT PREVIEW</div>
               <span id="draft-preview-category"></span>
               <h3 id="draft-preview-name"></h3>
               <p id="draft-preview-description"></p>
             </div>
             <div class="draft-preview-actions">
-              <button id="save-draft" type="button">
-                Save in this browser
-              </button>
-              <button id="copy-draft" type="button">Copy draft text</button>
-              <span id="draft-copy-status" role="status"></span>
+              <button id="save-draft" type="button">Save in this browser</button
+              ><button id="copy-draft" type="button">Copy draft text</button
+              ><span id="draft-copy-status" role="status"></span>
             </div>
           </div>
           <div class="saved-drafts" aria-labelledby="saved-drafts-title">
             <div class="saved-drafts-heading">
               <div>
-                <div class="eyebrow">BROWSER-ONLY WORKSPACE</div>
+                <p class="section-label">Only on this device</p>
                 <h3 id="saved-drafts-title">
                   My drafts <span id="draft-count">0</span>
                 </h3>
               </div>
               <p>
-                Only you can see these on this browser. Copy a draft to share
-                it.
+                These are not public listings. Copy the text when you want to
+                share one.
               </p>
             </div>
             <div id="draft-list" class="draft-list"></div>
@@ -296,29 +220,15 @@
           </div>
         </div>
       </section>
-      <section class="closing">
-        <div class="wrap closing-inner">
-          <div class="eyebrow light">A STUDENT PROJECT IN PROGRESS</div>
-          <h2>Every community<br />starts somewhere.</h2>
-          <p>
-            Built as a first prototype for a collaborative WLSA CCA project.
-          </p>
-          <a
-            class="button outline"
-            href="https://www.wlsash.org.cn/"
-            target="_blank"
-            rel="noopener"
-            >Visit WLSA’s official site</a
-          >
-        </div>
-      </section>
     </main>
     <footer class="footer wrap">
-      <div class="footer-brand">WLSA <span>/ CCA</span></div>
+      <div>
+        <strong>WLSA Clubs</strong><span>Independent student prototype</span>
+      </div>
       <p>
-        Independent student-made prototype. Not an official WLSA club directory.
+        Not an official WLSA club directory. Club names shown here are examples.
       </p>
-      <a href="#top">Back to top ↑</a>
+      <a href="#top">Back to top</a>
     </footer>
   </body>
 </html>

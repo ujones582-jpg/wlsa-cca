@@ -2,6 +2,8 @@
 
 A student-made concept for exploring co-curricular activities (clubs) at WLSA Shanghai Academy. This is an early prototype, not an official WLSA club directory. All club names and descriptions are sample content.
 
+The interface is intentionally closer to a student directory than a school marketing page: short introduction, searchable listings, and a separate workspace for browser-only drafts.
+
 ## Run locally
 
 From the repository root, run `python3 -m http.server 8000 --directory dist` and visit `http://localhost:8000`.
