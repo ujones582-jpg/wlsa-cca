@@ -1,445 +1,370 @@
-// Example content only. Replace these entries with verified WLSA club information.
-const clubs = [
-  {
-    id: "science-explorers",
-    name: "Science Explorers",
-    category: "STEM",
-    description:
-      "Try small experiments, ask big questions, and learn by doing.",
-    activities: [
-      "Plan a hands-on experiment",
-      "Share a discovery with the group",
-      "Explore a question together",
-    ],
-    goodFor: "Curious students who enjoy testing ideas.",
-    symbol: "✦",
-    color: "#254d83",
-  },
-  {
-    id: "creative-studio",
-    name: "Creative Studio",
-    category: "Arts",
-    description: "A space to draw, design, photograph, and share new ideas.",
-    activities: [
-      "Try a new creative prompt",
-      "Make a small personal project",
-      "Give friendly feedback",
-    ],
-    goodFor: "Anyone who wants time to make something.",
-    symbol: "◌",
-    color: "#916e71",
-  },
-  {
-    id: "community-action",
-    name: "Community Action",
-    category: "Service",
-    description:
-      "Work together on thoughtful projects for the people around you.",
-    activities: [
-      "Notice a local need",
-      "Plan a practical response",
-      "Reflect on the impact",
-    ],
-    goodFor: "Students who like turning care into action.",
-    symbol: "✳",
-    color: "#4d7b79",
-  },
-  {
-    id: "debate-dialogue",
-    name: "Debate & Dialogue",
-    category: "Ideas",
-    description:
-      "Practice listening, speaking, and seeing questions from many sides.",
-    activities: [
-      "Discuss a current question",
-      "Practice a short argument",
-      "Listen and respond thoughtfully",
-    ],
-    goodFor: "Thoughtful speakers and listeners at any level.",
-    symbol: "“",
-    color: "#777194",
-  },
-  {
-    id: "coding-circle",
-    name: "Coding Circle",
-    category: "STEM",
-    description: "Build playful projects and solve problems with code.",
-    activities: [
-      "Start a tiny web project",
-      "Solve a puzzle together",
-      "Show what you built",
-    ],
-    goodFor: "Beginners and experienced coders alike.",
-    symbol: "〈〉",
-    color: "#567c91",
-  },
-  {
-    id: "music-collective",
-    name: "Music Collective",
-    category: "Arts",
-    description:
-      "Make music with others, whether you perform or just want to begin.",
-    activities: [
-      "Play or listen together",
-      "Try a group arrangement",
-      "Share musical influences",
-    ],
-    goodFor: "Students who enjoy music in any form.",
-    symbol: "♫",
-    color: "#9b7e59",
-  },
-];
-
+// catalog.js supplies the listings and their permanent link IDs.
 const cards = document.querySelector("#cards");
 const search = document.querySelector("#search");
-const count = document.querySelector("#count");
-const empty = document.querySelector("#empty");
+const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
 const dialogContent = document.querySelector("#dialog-content");
-const savedCount = document.querySelector("#saved-count");
+const collectionButtons = document.querySelectorAll("[data-collection]");
 const storageKey = "wlsa-cca-saved-clubs";
-let selected = "All";
-let saved = new Set();
-
+const byId = new Map(clubs.map((club) => [club.id, club]));
+let collection = "school";
+let saved;
+let memoryOnly = false;
+function readSaved() {
+  const values = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  return new Set(
+    Array.isArray(values) ? values.filter((id) => byId.has(id)) : [],
+  );
+}
 try {
-  const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (Array.isArray(stored))
-    saved = new Set(
-      stored.filter((id) => clubs.some((club) => club.id === id)),
-    );
+  saved = readSaved();
 } catch {
-  /* Browsing still works when local storage is unavailable. */
+  saved = new Set();
 }
 
-function saveClub(id) {
-  if (saved.has(id)) saved.delete(id);
-  else saved.add(id);
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function inCollection(club) {
+  if (collection === "saved") return saved.has(club.id);
+  return Boolean(club.source) === (collection === "school");
+}
+
+function chooseCollection(next) {
+  collection = next;
+  search.value = "";
+  interest.value = "";
+  collectionButtons.forEach((button) =>
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.collection === next),
+    ),
+  );
+  render();
+}
+
+function saveLabel(button, club) {
+  const active = saved.has(club.id);
+  button.textContent = active ? "Saved" : "Save";
+  button.setAttribute(
+    "aria-label",
+    active ? "Remove " + club.name + " from saved" : "Save " + club.name,
+  );
+  button.setAttribute("aria-pressed", String(active));
+}
+async function saveClub(club, shouldSave) {
+  const update = () => {
+    if (!memoryOnly) {
+      try {
+        saved = readSaved();
+      } catch {
+        memoryOnly = true;
+      }
+    }
+    if (shouldSave) saved.add(club.id);
+    else saved.delete(club.id);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...saved]));
+      memoryOnly = false;
+    } catch {
+      memoryOnly = true;
+    }
+  };
+  // Lock the read and write together so two open tabs can save different clubs.
   try {
-    localStorage.setItem(storageKey, JSON.stringify([...saved]));
+    if (navigator.locks) await navigator.locks.request(storageKey, update);
+    else update();
   } catch {
-    /* Optional shortlist. */
+    update();
   }
   render();
-  const dialogSave = dialog.querySelector("[data-dialog-save]");
-  if (dialogSave) {
-    dialogSave.textContent = saved.has(id)
-      ? "Remove from saved"
-      : "Save this idea";
-    dialogSave.setAttribute("aria-pressed", String(saved.has(id)));
-  }
+  document.querySelector("#saved-status").textContent = memoryOnly
+    ? "Your shortlist will last for this visit only."
+    : "";
+  if (dialog.open)
+    saveLabel(
+      dialog.querySelector("[data-dialog-save]"),
+      byId.get(dialog.dataset.clubId),
+    );
 }
-
-function render() {
-  const query = search.value.trim().toLocaleLowerCase();
-  const visible = clubs.filter(
-    (club) =>
-      (selected === "All" ||
-        (selected === "Saved"
-          ? saved.has(club.id)
-          : club.category === selected)) &&
-      `${club.name} ${club.category} ${club.description}`
-        .toLocaleLowerCase()
-        .includes(query),
+function listingRow(club, showKind) {
+  const row = element("article", undefined, "club-row");
+  const body = element("div", undefined, "club-row-content");
+  const title = element("h3");
+  const link = element("a", club.name);
+  link.href = "#club/" + club.id;
+  link.dataset.open = club.id;
+  title.append(link);
+  body.append(title, element("p", club.description));
+  const kind = element(
+    "span",
+    collection === "saved"
+      ? club.source
+        ? "School listing"
+        : "Example idea"
+      : club.category,
+    "club-row-category",
   );
-  cards.innerHTML = visible
-    .map(
-      (club) => `
-    <article class="club-row">
-      <div class="club-row-content">
-        <span class="club-row-category">${club.category}</span>
-        <h3>${club.name}</h3>
-        <p>${club.description}</p>
-      </div>
-      <div class="club-row-actions">
-        <button type="button" data-open="${club.id}">View details</button>
-        <button class="save-button" type="button" data-save="${club.id}" aria-pressed="${saved.has(club.id)}" aria-label="${saved.has(club.id) ? "Remove" : "Save"} ${club.name}">${saved.has(club.id) ? "Saved" : "Save"}</button>
-      </div>
-    </article>`,
+  const button = element("button", undefined, "save-button");
+  button.type = "button";
+  button.dataset.save = club.id;
+  saveLabel(button, club);
+  row.append(body);
+  if (showKind) row.append(kind);
+  row.append(button);
+  return row;
+}
+function render() {
+  const pool = clubs.filter(inCollection);
+  const categories = [...new Set(pool.map((club) => club.category))].sort();
+  const selected = categories.includes(interest.value) ? interest.value : "";
+  interest.replaceChildren(
+    new Option("All interests", ""),
+    ...categories.map((name) => new Option(name, name)),
+  );
+  interest.value = selected;
+  interest.parentElement.hidden = categories.length < 2;
+  const terms = search.value
+    .trim()
+    .toLocaleLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  const visible = pool.filter((club) => {
+    const words = [
+      club.name,
+      club.description,
+      club.category,
+      club.keywords,
+      ...(club.activities || []),
+      club.goodFor,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase();
+    return (
+      (!selected || club.category === selected) &&
+      terms.every((term) => words.includes(term))
+    );
+  });
+  cards.replaceChildren(
+    ...visible.map((club) =>
+      listingRow(club, collection === "saved" || categories.length > 1),
+    ),
+  );
+  document.querySelector("#saved-count").textContent = saved.size;
+  document.querySelector("#count").textContent =
+    visible.length +
+    (visible.length === 1 ? " listing" : " listings") +
+    (selected || terms.length ? " matching your filters" : "");
+  document.querySelector("#empty").hidden = visible.length !== 0;
+  const noSaved = collection === "saved" && !pool.length;
+  document.querySelector("#empty-message").textContent = noSaved
+    ? "Save a listing to keep it here."
+    : "No listings match this search.";
+  document.querySelector("#empty-action").textContent = noSaved
+    ? "Browse school listings"
+    : "Clear filters";
+  document.querySelector("#collection-note").textContent = {
+    school:
+      "Performing groups named on WLSA’s CCA page. Ask the school about openings this term.",
+    examples:
+      "Sample ideas for a student club. Open one to see what a meeting could look like.",
+    saved: "Your shortlist is stored in this browser.",
+  }[collection];
+}
+collectionButtons.forEach((button) =>
+  button.addEventListener("click", () =>
+    chooseCollection(button.dataset.collection),
+  ),
+);
+interest.addEventListener("change", render);
+search.addEventListener("input", render);
+document.querySelector("#empty-action").addEventListener("click", () => {
+  chooseCollection(
+    collection === "saved" && !saved.size ? "school" : collection,
+  );
+  search.focus();
+});
+
+function openClub(club) {
+  document.querySelector("#profile-kind").textContent = club.source
+    ? "School listing"
+    : "Example idea";
+  const title = element("h2", club.name);
+  title.id = "dialog-title";
+  dialogContent.replaceChildren(
+    element("p", club.category, "club-row-category"),
+    title,
+    element("p", club.description, "dialog-description"),
+  );
+  let draftAction;
+  if (club.source) {
+    const source = element("a", "Read the school’s listing");
+    source.href = club.source;
+    const reference = element("p", undefined, "profile-source");
+    reference.append(
+      source,
+      element(
+        "small",
+        "Checked " +
+          new Intl.DateTimeFormat("en-GB", {
+            dateStyle: "long",
+            timeZone: "UTC",
+          }).format(new Date(club.checked)),
+      ),
+    );
+    dialogContent.append(
+      reference,
+      element("h3", "A question to ask"),
+      element("p", club.question, "profile-question"),
+    );
+  } else {
+    const list = element("ul");
+    list.append(...club.activities.map((activity) => element("li", activity)));
+    dialogContent.append(
+      element("h3", "What you might do"),
+      list,
+      element("p", club.goodFor),
+    );
+    if (
+      typeof exampleDraftAction === "function" &&
+      !document.querySelector("#draft-form").hidden
     )
-    .join("");
-  count.textContent = `${visible.length} sample ${visible.length === 1 ? "club" : "clubs"} shown`;
-  savedCount.textContent = saved.size;
-  empty.textContent =
-    selected === "Saved" && saved.size === 0
-      ? "No saved clubs yet. Save a sample club to make a shortlist."
-      : "No sample clubs match. Try another search or interest.";
-  empty.hidden = visible.length !== 0;
-}
-
-function openClub(id, updateUrl = true) {
-  const club = clubs.find((item) => item.id === id);
-  if (!club) return;
-  dialogContent.innerHTML = `
-    <p class="club-row-category">${club.category} / Example</p>
-    <h2 id="dialog-title">${club.name}</h2>
-    <p class="dialog-description">${club.description}</p>
-    <div class="dialog-grid"><div><h3>What you might do</h3><ul>${club.activities.map((activity) => `<li>${activity}</li>`).join("")}</ul></div>
-    <div><h3>Could be great for</h3><p>${club.goodFor}</p></div></div>
-    <p class="dialog-disclaimer">This profile is illustrative. Meeting times, contacts, and availability have not been confirmed.</p>
-    <div class="dialog-actions">
-      <button class="dialog-save" type="button" data-dialog-save="${club.id}" aria-pressed="${saved.has(club.id)}">${saved.has(club.id) ? "Remove from saved" : "Save this idea"}</button>
-      <button class="dialog-copy" type="button" data-copy="${club.id}">Copy profile link</button>
-    </div>
-    <p class="copy-status" role="status" aria-live="polite"></p>`;
-  dialog.dataset.clubId = id;
+      draftAction = exampleDraftAction(club);
+  }
+  const actions = element("div", undefined, "dialog-actions");
+  const save = element("button", undefined, "dialog-save");
+  save.dataset.dialogSave = club.id;
+  saveLabel(save, club);
+  const copy = element("button", "Copy profile link", "dialog-copy");
+  copy.dataset.copy = club.id;
+  const status = element("p", "", "copy-status");
+  status.setAttribute("role", "status");
+  if (draftAction) actions.append(draftAction);
+  actions.append(save, copy);
+  dialogContent.append(actions, status);
+  dialog.dataset.clubId = club.id;
+  dialog.returnValue = "";
   if (!dialog.open) dialog.showModal();
-  if (updateUrl) history.pushState({ wlsaClub: id }, "", `#club/${id}`);
 }
-
 function syncProfileFromUrl() {
-  const id = location.hash.startsWith("#club/") ? location.hash.slice(6) : null;
-  if (clubs.some((club) => club.id === id)) {
-    if (!dialog.open || dialog.dataset.clubId !== id) openClub(id, false);
-  } else if (dialog.open) {
-    dialog.dataset.closedFromHistory = "true";
-    dialog.close();
+  const club =
+    location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
+  if (!club) {
+    if (dialog.open) dialog.close();
+  } else if (!dialog.open || dialog.dataset.clubId !== club.id) {
+    openClub(club);
   }
 }
-
-search.addEventListener("input", render);
-document.querySelectorAll("[data-filter]").forEach((button) =>
-  button.addEventListener("click", () => {
-    selected = button.dataset.filter;
-    document.querySelectorAll("[data-filter]").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    render();
-  }),
-);
-cards.addEventListener("click", (event) => {
-  const open = event.target.closest("[data-open]");
+cards.addEventListener("click", async (event) => {
+  const link = event.target.closest("[data-open]");
   const save = event.target.closest("[data-save]");
-  if (open) openClub(open.dataset.open);
-  if (save) saveClub(save.dataset.save);
+  if (
+    link &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  ) {
+    event.preventDefault();
+    history.pushState({ wlsaClub: link.dataset.open }, "", link.href);
+    syncProfileFromUrl();
+  }
+  if (save) {
+    const id = save.dataset.save;
+    const position = [...cards.querySelectorAll("[data-save]")].indexOf(save);
+    await saveClub(byId.get(id), save.getAttribute("aria-pressed") !== "true");
+    const buttons = [...cards.querySelectorAll("[data-save]")];
+    (
+      buttons.find((button) => button.dataset.save === id) ||
+      buttons[position] ||
+      buttons.at(-1) ||
+      document.querySelector("#empty-action")
+    ).focus({ preventScroll: true });
+  }
 });
 dialog.addEventListener("click", async (event) => {
   const save = event.target.closest("[data-dialog-save]");
-  if (save) saveClub(save.dataset.dialogSave);
-  const copy = event.target.closest("[data-copy]");
-  if (copy) {
-    const link = new URL(location.href);
-    link.hash = `club/${copy.dataset.copy}`;
+  if (save)
+    await saveClub(
+      byId.get(save.dataset.dialogSave),
+      save.getAttribute("aria-pressed") !== "true",
+    );
+  if (event.target.closest("[data-copy]")) {
     const status = dialog.querySelector(".copy-status");
     try {
-      await navigator.clipboard.writeText(link.href);
-      status.textContent = "Link copied. This is a sample profile.";
+      await navigator.clipboard.writeText(location.href);
+      status.textContent = "Profile link copied.";
     } catch {
-      status.textContent = "Copy the link from your browser's address bar.";
+      status.textContent =
+        "Select the URL in your address bar to copy this profile.";
     }
   }
   if (event.target === dialog || event.target.closest(".dialog-close"))
     dialog.close();
 });
 dialog.addEventListener("close", () => {
-  if (dialog.dataset.closedFromHistory === "true") {
-    delete dialog.dataset.closedFromHistory;
-    return;
-  }
-  if (!location.hash.startsWith("#club/")) return;
-  if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
-  else history.replaceState(null, "", "#explore");
-});
-window.addEventListener("popstate", syncProfileFromUrl);
-window.addEventListener("hashchange", syncProfileFromUrl);
-document.querySelectorAll(".mobile-nav a").forEach((link) =>
-  link.addEventListener("click", () => {
-    document.querySelector(".mobile-nav").open = false;
-  }),
-);
-render();
-syncProfileFromUrl();
-
-const draftForm = document.querySelector("#draft-form");
-const draftPreview = document.querySelector("#draft-preview");
-const draftCopyStatus = document.querySelector("#draft-copy-status");
-const draftList = document.querySelector("#draft-list");
-const draftStatus = document.querySelector("#draft-status-text");
-const undoRemove = document.querySelector("#undo-remove");
-const draftStorageKey = "wlsa-cca-local-drafts";
-const draftCategories = ["Arts", "STEM", "Service", "Ideas", "Sports", "Other"];
-let draftText = "";
-let previewDraft = null;
-let editingId = null;
-let removedDraft = null;
-let localDrafts = [];
-
-try {
-  const stored = JSON.parse(localStorage.getItem(draftStorageKey) || "[]");
-  if (Array.isArray(stored))
-    localDrafts = stored
-      .filter(
-        (item) =>
-          item &&
-          typeof item.id === "string" &&
-          typeof item.name === "string" &&
-          item.name.length <= 60 &&
-          draftCategories.includes(item.category) &&
-          typeof item.description === "string" &&
-          item.description.length <= 240,
-      )
-      .slice(0, 50);
-} catch {
-  /* The form still works when browser storage is unavailable. */
-}
-
-function persistDrafts(next) {
-  try {
-    localStorage.setItem(draftStorageKey, JSON.stringify(next));
-    localDrafts = next;
-    return true;
-  } catch {
-    draftStatus.textContent =
-      "Could not save in this browser. Copy the draft text instead.";
-    return false;
-  }
-}
-
-function renderDrafts() {
-  draftList.replaceChildren();
-  document.querySelector("#draft-count").textContent = localDrafts.length;
-  if (!localDrafts.length) {
-    const empty = document.createElement("p");
-    empty.className = "draft-list-empty";
-    empty.textContent = "No drafts saved yet. Make a preview above to begin.";
-    draftList.append(empty);
-    return;
-  }
-  localDrafts.forEach((draft) => {
-    const card = document.createElement("article");
-    card.className = "saved-draft-card";
-    const category = document.createElement("span");
-    category.className = "card-tag";
-    category.textContent = `${draft.category} · Local draft`;
-    const name = document.createElement("h4");
-    name.textContent = draft.name;
-    const description = document.createElement("p");
-    description.textContent = draft.description;
-    const actions = document.createElement("div");
-    actions.className = "saved-draft-actions";
-    for (const [action, label] of [
-      ["edit", "Edit"],
-      ["remove", "Remove"],
-    ]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.draftAction = action;
-      button.dataset.draftId = draft.id;
-      button.textContent = label;
-      actions.append(button);
+  if (dialog.open || dialog.returnValue === "draft") return;
+  if (location.hash.startsWith("#club/")) {
+    if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
+    else {
+      const club = byId.get(dialog.dataset.clubId);
+      chooseCollection(club.source ? "school" : "examples");
+      history.replaceState(null, "", "#explore");
     }
-    card.append(category, name, description, actions);
-    draftList.append(card);
-  });
-}
-
-function resetDraftForm() {
-  draftForm.reset();
-  editingId = null;
-  previewDraft = null;
-  draftText = "";
-  draftPreview.hidden = true;
-  document.querySelector("#preview-draft").textContent = "Preview listing";
-  document.querySelector("#cancel-draft-edit").hidden = true;
-}
-
-draftForm.addEventListener("input", () => {
-  draftPreview.hidden = true;
-  draftCopyStatus.textContent = "";
-  previewDraft = null;
-});
-
-draftForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const values = new FormData(draftForm);
-  const name = String(values.get("name") || "").trim();
-  const category = String(values.get("category") || "").trim();
-  const description = String(values.get("description") || "").trim();
-  if (!name || !draftCategories.includes(category) || !description) return;
-
-  previewDraft = {
-    id: editingId || crypto.randomUUID(),
-    name,
-    category,
-    description,
-  };
-  document.querySelector("#draft-preview-name").textContent = name;
-  document.querySelector("#draft-preview-category").textContent = category;
-  document.querySelector("#draft-preview-description").textContent =
-    description;
-  draftText = `Club name: ${name}\nInterest area: ${category}\nWhat members do: ${description}\n\nBrowser draft — not submitted to WLSA.`;
-  draftCopyStatus.textContent = "";
-  draftPreview.hidden = false;
-  draftPreview.scrollIntoView({ block: "nearest" });
-});
-
-document.querySelector("#save-draft").addEventListener("click", () => {
-  if (!previewDraft) return;
-  const next = editingId
-    ? localDrafts.map((item) => (item.id === editingId ? previewDraft : item))
-    : [previewDraft, ...localDrafts].slice(0, 50);
-  if (!persistDrafts(next)) return;
-  removedDraft = null;
-  undoRemove.hidden = true;
-  draftStatus.textContent = "Draft saved in this browser.";
-  renderDrafts();
-  resetDraftForm();
-  document.querySelector(".saved-drafts").scrollIntoView({ block: "nearest" });
-});
-
-document
-  .querySelector("#cancel-draft-edit")
-  .addEventListener("click", resetDraftForm);
-
-draftList.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-draft-action]");
-  if (!button) return;
-  const index = localDrafts.findIndex(
-    (item) => item.id === button.dataset.draftId,
+  }
+  const targetId = dialog.dataset.clubId;
+  const target = [...cards.querySelectorAll("[data-open]")].find(
+    (link) => link.dataset.open === targetId,
   );
-  if (index < 0) return;
-  const draft = localDrafts[index];
-  if (button.dataset.draftAction === "edit") {
-    editingId = draft.id;
-    draftForm.elements.namedItem("name").value = draft.name;
-    draftForm.elements.namedItem("category").value = draft.category;
-    draftForm.elements.namedItem("description").value = draft.description;
-    draftPreview.hidden = true;
-    document.querySelector("#preview-draft").textContent = "Preview changes";
-    document.querySelector("#cancel-draft-edit").hidden = false;
-    draftStatus.textContent = `Editing ${draft.name}. Preview and save your changes.`;
-    draftForm.scrollIntoView({ block: "center" });
-    draftForm.elements.name.focus();
-  } else if (button.dataset.draftAction === "remove") {
-    if (!persistDrafts(localDrafts.filter((item) => item.id !== draft.id)))
-      return;
-    removedDraft = { draft, index };
-    if (editingId === draft.id) resetDraftForm();
-    renderDrafts();
-    draftStatus.textContent = `${draft.name} removed from this browser.`;
-    undoRemove.hidden = false;
+  (target || search).focus();
+});
+window.addEventListener("hashchange", syncProfileFromUrl);
+window.addEventListener("popstate", syncProfileFromUrl);
+const mobileNav = document.querySelector(".mobile-nav");
+mobileNav.addEventListener("click", (event) => {
+  if (event.target.closest("a")) mobileNav.open = false;
+});
+document.addEventListener("click", (event) => {
+  if (mobileNav.open && !mobileNav.contains(event.target))
+    mobileNav.open = false;
+});
+mobileNav.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mobileNav.open) {
+    mobileNav.open = false;
+    mobileNav.querySelector("summary").focus();
   }
 });
-
-undoRemove.addEventListener("click", () => {
-  if (!removedDraft) return;
-  const next = [...localDrafts];
-  next.splice(removedDraft.index, 0, removedDraft.draft);
-  if (!persistDrafts(next)) return;
-  removedDraft = null;
-  undoRemove.hidden = true;
-  draftStatus.textContent = "Draft restored.";
-  renderDrafts();
-});
-
-document.querySelector("#copy-draft").addEventListener("click", async () => {
-  if (!draftText) return;
+window.addEventListener("storage", (event) => {
+  if (memoryOnly || (event.key !== storageKey && event.key !== null)) return;
   try {
-    await navigator.clipboard.writeText(draftText);
-    draftCopyStatus.textContent = "Draft copied.";
+    saved = readSaved();
   } catch {
-    draftCopyStatus.textContent = "Copy unavailable; select the preview text.";
+    return;
+  }
+  const active = document.activeElement;
+  const rowControl = active?.dataset.open || active?.dataset.save;
+  render();
+  if (dialog.open) {
+    saveLabel(
+      dialog.querySelector("[data-dialog-save]"),
+      byId.get(dialog.dataset.clubId),
+    );
+  } else if (rowControl) {
+    const key = active.hasAttribute("data-save") ? "save" : "open";
+    const replacement = [...cards.querySelectorAll("[data-" + key + "]")].find(
+      (node) => node.dataset[key] === rowControl,
+    );
+    (replacement || search).focus({ preventScroll: true });
   }
 });
-renderDrafts();
+const initialClub =
+  location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
+chooseCollection(initialClub && !initialClub.source ? "examples" : "school");
+document.querySelector("#directory-controls").hidden = false;
+document.querySelector("#directory-fallback").hidden = true;
+syncProfileFromUrl();
