@@ -150,6 +150,17 @@ function render() {
       terms.every((term) => words.includes(term))
     );
   });
+  if (terms.length) {
+    const phrase = terms.join(" ");
+    const rank = (club) => {
+      const name = club.name.toLocaleLowerCase();
+      if (name === phrase) return 0;
+      if (name.includes(phrase)) return 1;
+      if (club.description.toLocaleLowerCase().includes(phrase)) return 2;
+      return 3;
+    };
+    visible.sort((a, b) => rank(a) - rank(b));
+  }
   cards.replaceChildren(
     ...visible.map((club) =>
       listingRow(club, collection === "saved" || categories.length > 1),
