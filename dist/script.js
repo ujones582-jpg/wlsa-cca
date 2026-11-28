@@ -4,6 +4,7 @@ const search = document.querySelector("#search");
 const activityDay = document.querySelector("#activity-day");
 const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
+const directoryTitle = document.title;
 const dialogContent = document.querySelector("#dialog-content");
 const collectionButtons = document.querySelectorAll("[data-collection]");
 const storageKey = "wlsa-cca-saved-clubs";
@@ -191,6 +192,7 @@ function render(category = interest.value) {
       club.description,
       club.category,
       club.keywords,
+      profileSummaries[club.id],
       club.chineseName,
       club.chineseDescription,
       club.chineseCategory,
@@ -288,38 +290,55 @@ document.querySelector("#show-more").addEventListener("click", () => {
   cards.children[firstNew]?.querySelector("a").focus();
 });
 
-function openClub(club) {
-  document.querySelector("#profile-kind").textContent = club.source
-    ? "School listing"
-    : "Example idea";
+function directoryProfile(club) {
+  const heading = element("header", undefined, "profile-heading");
   const title = element("h2", club.name);
   title.id = "dialog-title";
-  dialogContent.replaceChildren(
-    element("p", club.category, "club-row-category"),
-    title,
-  );
+  heading.append(title);
+  if (club.chineseName !== club.name) heading.append(chinese(club.chineseName));
+  const day = element("dl", undefined, "profile-day");
+  const value = element("dd", club.day + " · ");
+  value.append(chinese(club.chineseDay));
+  if (club.pending) value.append(element("small", "Awaiting confirmation"));
+  day.append(element("dt", "Listed activity day"), value);
+  dialogContent.replaceChildren(heading, day);
+  if (club.description) {
+    const translation = element("details", undefined, "profile-translation");
+    const summary = element("summary", "中文简介");
+    translation.lang = "zh-CN";
+    translation.append(summary, element("p", club.chineseDescription));
+    dialogContent.append(
+      element(
+        "p",
+        profileSummaries[club.id] || club.description,
+        "profile-prose",
+      ),
+      translation,
+    );
+  }
+}
+
+function openClub(club) {
+  const section = document.querySelector("#profile-kind");
+  section.textContent = club.number
+    ? club.category
+    : club.source
+      ? "Performing groups"
+      : "Example idea";
+  if (club.number) section.append(" / ", chinese(club.chineseCategory));
+  document.title = club.name + " | WLSA Clubs";
+  dialog.dataset.kind = club.number ? "directory" : "other";
+  if (!club.number) {
+    const title = element("h2", club.name);
+    title.id = "dialog-title";
+    dialogContent.replaceChildren(
+      element("p", club.category, "club-row-category"),
+      title,
+    );
+  }
   let draftAction;
   if (club.number) {
-    if (club.chineseName !== club.name)
-      dialogContent.append(chinese(club.chineseName));
-    dialogContent.append(
-      element("h3", "Listed activity day"),
-      element("p", dayLabel(club)),
-    );
-    if (club.description)
-      dialogContent.append(
-        element("p", club.description, "dialog-description"),
-        chinese(club.chineseDescription),
-      );
-    const reference = element(
-      "a",
-      "9 September 2026 directory · entry " + club.number + " (CSV)",
-    );
-    reference.href = club.source;
-    reference.download = "";
-    const line = element("p", undefined, "profile-source");
-    line.append(reference);
-    dialogContent.append(line);
+    directoryProfile(club);
   } else if (club.source) {
     dialogContent.append(element("p", club.description, "dialog-description"));
     const source = element("a", "Read the school’s listing");
@@ -336,17 +355,13 @@ function openClub(club) {
           }).format(new Date(club.checked)),
       ),
     );
-    dialogContent.append(
-      reference,
-      element("h3", "A question to ask"),
-      element("p", club.question, "profile-question"),
-    );
+    dialogContent.append(reference);
   } else {
     dialogContent.append(element("p", club.description, "dialog-description"));
     const list = element("ul");
     list.append(...club.activities.map((activity) => element("li", activity)));
     dialogContent.append(
-      element("h3", "What you might do"),
+      element("h3", "Try this at a first meeting"),
       list,
       element("p", club.goodFor),
     );
@@ -367,6 +382,18 @@ function openClub(club) {
   if (draftAction) actions.append(draftAction);
   actions.append(save, copy);
   dialogContent.append(actions, status);
+  if (club.number) {
+    const foot = element("footer", undefined, "profile-foot");
+    const browse = element("button", "Browse " + club.day + " clubs");
+    browse.type = "button";
+    browse.dataset.browseDay = club.day;
+    const source = element("a", "9 Sep 2026 · directory CSV");
+    source.href = club.source;
+    source.download = "";
+    foot.append(browse, source);
+    dialogContent.append(foot);
+  }
+  dialog.scrollTop = 0;
   dialog.dataset.clubId = club.id;
   dialog.returnValue = "";
   if (!dialog.open) dialog.showModal();
@@ -408,6 +435,18 @@ cards.addEventListener("click", async (event) => {
   }
 });
 dialog.addEventListener("click", async (event) => {
+  const day = event.target.closest("[data-browse-day]")?.dataset.browseDay;
+  if (day) {
+    history.replaceState(null, "", "#explore");
+    dialog.close("browse");
+    chooseCollection("school");
+    search.value = "";
+    interest.value = "";
+    activityDay.value = day;
+    applyFilters();
+    activityDay.focus();
+    return;
+  }
   const save = event.target.closest("[data-dialog-save]");
   if (save)
     await saveClub(
@@ -428,7 +467,9 @@ dialog.addEventListener("click", async (event) => {
     dialog.close();
 });
 dialog.addEventListener("close", () => {
-  if (dialog.open || dialog.returnValue === "draft") return;
+  if (dialog.open) return;
+  document.title = directoryTitle;
+  if (["draft", "browse"].includes(dialog.returnValue)) return;
   if (location.hash.startsWith("#club/")) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
     else {
