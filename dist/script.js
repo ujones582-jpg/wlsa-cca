@@ -35,18 +35,29 @@ function inCollection(club) {
   return collection === "school" ? Boolean(club.number) : !club.source;
 }
 
+const batchSize = 15;
+let shown = batchSize;
+const browseState = new Map();
+
 function chooseCollection(next) {
+  browseState.set(collection, {
+    query: search.value,
+    category: interest.value,
+    day: activityDay.value,
+    shown,
+  });
   collection = next;
-  search.value = "";
-  interest.value = "";
-  activityDay.value = "";
+  const state = browseState.get(next);
+  search.value = state?.query || "";
+  activityDay.value = state?.day || "";
+  shown = state?.shown || batchSize;
   collectionButtons.forEach((button) =>
     button.setAttribute(
       "aria-pressed",
       String(button.dataset.collection === next),
     ),
   );
-  render();
+  render(state?.category || "");
 }
 
 function saveLabel(button, club) {
@@ -137,18 +148,37 @@ function listingRow(club, showKind) {
   row.append(button);
   return row;
 }
-function render() {
+function matchesDay(club, day) {
+  return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
+}
+
+function render(category = interest.value) {
   const pool = clubs.filter(inCollection);
   activityDay.parentElement.hidden = !pool.some((club) => club.number);
   if (activityDay.parentElement.hidden) activityDay.value = "";
   const day = activityDay.value;
   const categories = [...new Set(pool.map((club) => club.category))].sort();
-  const selected = categories.includes(interest.value) ? interest.value : "";
+  const available = new Set(
+    pool.filter((club) => matchesDay(club, day)).map((club) => club.category),
+  );
+  const selected = available.has(category) ? category : "";
   interest.replaceChildren(
     new Option("All interests", ""),
-    ...categories.map((name) => new Option(name, name)),
+    ...categories.map((name) => {
+      const option = new Option(name, name);
+      option.disabled = !available.has(name);
+      return option;
+    }),
   );
   interest.value = selected;
+  const byInterest = pool.filter(
+    (club) => !selected || club.category === selected,
+  );
+  for (const option of activityDay.options) {
+    option.disabled =
+      Boolean(option.value) &&
+      !byInterest.some((club) => matchesDay(club, option.value));
+  }
   interest.parentElement.hidden = categories.length < 2;
   const terms = search.value
     .trim()
@@ -174,7 +204,7 @@ function render() {
       .toLocaleLowerCase();
     return (
       (!selected || club.category === selected) &&
-      (!day || (day === "Unconfirmed" ? club.pending : club.day === day)) &&
+      matchesDay(club, day) &&
       terms.every((term) => words.includes(term))
     );
   });
@@ -189,13 +219,21 @@ function render() {
     };
     visible.sort((a, b) => rank(a) - rank(b));
   }
+  const batch = visible.slice(0, shown);
+  const more = document.querySelector("#show-more");
+  more.hidden = batch.length === visible.length;
+  more.textContent =
+    "Show next " + Math.min(batchSize, visible.length - batch.length);
+  document.querySelector("#clear-filters").hidden =
+    !visible.length || !(selected || day || terms.length);
   cards.replaceChildren(
-    ...visible.map((club) =>
+    ...batch.map((club) =>
       listingRow(club, collection === "saved" || categories.length > 1),
     ),
   );
   document.querySelector("#saved-count").textContent = saved.size;
   document.querySelector("#count").textContent =
+    (batch.length < visible.length ? batch.length + " of " : "") +
     visible.length +
     (visible.length === 1 ? " listing" : " listings") +
     (selected || day || terms.length ? " matching your filters" : "");
@@ -220,14 +258,34 @@ collectionButtons.forEach((button) =>
     chooseCollection(button.dataset.collection),
   ),
 );
-activityDay.addEventListener("change", render);
-interest.addEventListener("change", render);
-search.addEventListener("input", render);
-document.querySelector("#empty-action").addEventListener("click", () => {
-  chooseCollection(
-    collection === "saved" && !saved.size ? "school" : collection,
-  );
+function applyFilters() {
+  shown = batchSize;
+  render();
+}
+function clearFilters() {
+  search.value = "";
+  interest.value = "";
+  activityDay.value = "";
+  applyFilters();
   search.focus();
+}
+activityDay.addEventListener("change", applyFilters);
+interest.addEventListener("change", applyFilters);
+search.addEventListener("input", applyFilters);
+document
+  .querySelector("#clear-filters")
+  .addEventListener("click", clearFilters);
+document.querySelector("#empty-action").addEventListener("click", () => {
+  if (collection === "saved" && !saved.size) {
+    chooseCollection("school");
+    search.focus();
+  } else clearFilters();
+});
+document.querySelector("#show-more").addEventListener("click", () => {
+  const firstNew = cards.children.length;
+  shown += batchSize;
+  render();
+  cards.children[firstNew]?.querySelector("a").focus();
 });
 
 function openClub(club) {
@@ -427,6 +485,13 @@ window.addEventListener("storage", (event) => {
 const initialClub =
   location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
 chooseCollection(initialClub && !initialClub.source ? "examples" : "school");
+if (initialClub) {
+  const index = clubs.filter(inCollection).indexOf(initialClub);
+  if (index >= shown) {
+    shown = batchSize * Math.ceil((index + 1) / batchSize);
+    render();
+  }
+}
 document.querySelector("#directory-controls").hidden = false;
 document.querySelector("#directory-fallback").hidden = true;
 syncProfileFromUrl();

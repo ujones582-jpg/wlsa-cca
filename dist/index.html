@@ -117,8 +117,19 @@
                 </select>
               </label>
             </div>
-            <p class="result-count" id="count" aria-live="polite"></p>
+            <div class="result-summary">
+              <p class="result-count" id="count" role="status"></p>
+              <button id="clear-filters" type="button" hidden>
+                Clear filters
+              </button>
+            </div>
             <div class="cards" id="cards"></div>
+            <button
+              class="show-more"
+              id="show-more"
+              type="button"
+              hidden
+            ></button>
             <div class="empty" id="empty" hidden>
               <p id="empty-message"></p>
               <button id="empty-action" type="button">Clear filters</button>
