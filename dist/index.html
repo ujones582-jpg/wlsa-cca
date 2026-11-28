@@ -11,6 +11,7 @@
     <title>WLSA Clubs | Club directory</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="directory.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="drafts.js" defer></script>
     <script src="script.js" defer></script>
@@ -39,8 +40,8 @@
           <p class="section-label">WLSA Shanghai Academy</p>
           <h1 id="hero-title">Club directory</h1>
           <p>
-            Explore WLSA’s performing groups and keep a shortlist. Working on
-            your own club? You and a classmate can exchange drafts here.
+            Browse 101 clubs in WLSA’s 9 September 2026 directory. Search by
+            English or Chinese name, or pick an activity day.
           </p>
         </div>
         <img
@@ -57,9 +58,9 @@
             <p id="collection-note"></p>
           </div>
           <p id="directory-fallback">
-            The school lists its performing groups on
-            <a href="https://www.wlsash.org.cn/campus-life/cca"
-              >WLSA’s CCA page</a
+            Download the source list in
+            <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
+              >CSV format</a
             >.
           </p>
           <div id="directory-controls" hidden>
@@ -95,7 +96,7 @@
                 ><input
                   id="search"
                   type="search"
-                  placeholder="Search by name or activity"
+                  placeholder="Search English or Chinese names"
                   aria-label="Search this collection"
               /></label>
               <label class="interest" hidden
@@ -104,6 +105,17 @@
                   <option value="">All interests</option>
                 </select></label
               >
+              <label class="interest" hidden
+                >Activity day
+                <select id="activity-day">
+                  <option value="">All days</option>
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Unconfirmed</option>
+                </select>
+              </label>
             </div>
             <p class="result-count" id="count" aria-live="polite"></p>
             <div class="cards" id="cards"></div>
@@ -271,12 +283,12 @@
         <h2 id="context-title">About this guide</h2>
         <div>
           <p>
-            WLSA’s CCA programme spans arts, athletics, academics and service.
-            This student guide starts with the performing groups the school
-            names individually.
+            Names, categories and activity days come from the 9 September 2026
+            directory. Seven entries include descriptions in English and
+            Chinese.
           </p>
-          <a href="https://www.wlsash.org.cn/campus-life/cca"
-            >Visit WLSA’s CCA page</a
+          <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
+            >Download the September directory (CSV)</a
           >
         </div>
       </section>

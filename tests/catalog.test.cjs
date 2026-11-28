@@ -8,7 +8,12 @@ const catalog = readFileSync(
   path.join(__dirname, "../dist/catalog.js"),
   "utf8",
 );
-const clubs = runInNewContext(catalog + "\nclubs");
+const clubs = runInNewContext(
+  readFileSync(path.join(__dirname, "../dist/directory.js"), "utf8") +
+    "\n" +
+    catalog +
+    "\nclubs",
+);
 
 test("each profile has a unique, linkable ID", () => {
   const ids = new Set();
@@ -21,11 +26,15 @@ test("each profile has a unique, linkable ID", () => {
 
 for (const club of clubs) {
   test(club.id + " has the required profile fields", () => {
-    for (const field of ["name", "category", "description"]) {
+    for (const field of ["name", "category"]) {
       assert.equal(typeof club[field], "string", field);
       assert(club[field].trim(), field);
     }
-    if (club.source) {
+    if (club.number) {
+      assert(club.chineseName);
+      assert(club.day);
+      assert.equal(Boolean(club.description), Boolean(club.chineseDescription));
+    } else if (club.source) {
       assert.equal(new URL(club.source).protocol, "https:");
       assert.match(club.checked, /^\d{4}-\d{2}-\d{2}$/);
       assert.equal(

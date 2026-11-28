@@ -8,9 +8,9 @@ From the repository root, run `python3 -m http.server 8000 --directory dist`, th
 
 ## Where the listings come from
 
-The school collection includes four performing groups named on [WLSA’s CCA page](https://www.wlsash.org.cn/campus-life/cca). That page is also the source of the rehearsal photograph. Each profile links to the source and suggests a question to ask before joining. The site has no verified meeting times, open places or contacts. The six profiles under **Example ideas** are suggestions written for this project.
+The school collection uses all 101 rows of the bilingual WLSA directory dated 9 September 2026. Seven rows include descriptions. WLSA Band Club’s Tuesday listing is marked as awaiting confirmation. The earlier performing-group profiles remain accessible through existing links and saved lists.
 
-To add a school listing, edit `dist/catalog.js` and follow an existing sourced entry. Record the source URL and the day you checked it (`YYYY-MM-DD`). For an example, include meeting activities and a practical first-meeting note. Keep existing IDs stable because profile links and browser shortlists use them.
+The source CSV is in `dist/data/`. Run `python3 scripts/import_directory.py` after editing that snapshot to update `dist/directory.js`. Club links use the original entry numbers. The six student project examples are in `dist/catalog.js`.
 
 After a listing edit, run `node --test tests/catalog.test.cjs` to check that profile IDs are unique and the information needed to open each profile is present.
 

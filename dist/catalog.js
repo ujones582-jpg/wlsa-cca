@@ -1,5 +1,6 @@
 // Keep IDs stable. Bookmarks and saved clubs use them.
 const clubs = [
+  ...schoolDirectory,
   {
     id: "jazz-band",
     name: "Jazz Band",

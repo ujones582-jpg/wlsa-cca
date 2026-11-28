@@ -1,6 +1,7 @@
 // catalog.js supplies the listings and their permanent link IDs.
 const cards = document.querySelector("#cards");
 const search = document.querySelector("#search");
+const activityDay = document.querySelector("#activity-day");
 const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
 const dialogContent = document.querySelector("#dialog-content");
@@ -31,13 +32,14 @@ function element(tag, text, className) {
 
 function inCollection(club) {
   if (collection === "saved") return saved.has(club.id);
-  return Boolean(club.source) === (collection === "school");
+  return collection === "school" ? Boolean(club.number) : !club.source;
 }
 
 function chooseCollection(next) {
   collection = next;
   search.value = "";
   interest.value = "";
+  activityDay.value = "";
   collectionButtons.forEach((button) =>
     button.setAttribute(
       "aria-pressed",
@@ -91,6 +93,16 @@ async function saveClub(club, shouldSave) {
       byId.get(dialog.dataset.clubId),
     );
 }
+function chinese(text) {
+  const part = element("span", text);
+  part.lang = "zh-CN";
+  return part;
+}
+
+function dayLabel(club) {
+  return club.pending ? club.day + " (awaiting confirmation)" : club.day;
+}
+
 function listingRow(club, showKind) {
   const row = element("article", undefined, "club-row");
   const body = element("div", undefined, "club-row-content");
@@ -99,7 +111,14 @@ function listingRow(club, showKind) {
   link.href = "#club/" + club.id;
   link.dataset.open = club.id;
   title.append(link);
-  body.append(title, element("p", club.description));
+  body.append(title);
+  if (club.number) {
+    const details = element("p");
+    if (club.chineseName !== club.name)
+      details.append(chinese(club.chineseName), " · ");
+    details.append(dayLabel(club));
+    body.append(details);
+  } else body.append(element("p", club.description));
   const kind = element(
     "span",
     collection === "saved"
@@ -120,6 +139,9 @@ function listingRow(club, showKind) {
 }
 function render() {
   const pool = clubs.filter(inCollection);
+  activityDay.parentElement.hidden = !pool.some((club) => club.number);
+  if (activityDay.parentElement.hidden) activityDay.value = "";
+  const day = activityDay.value;
   const categories = [...new Set(pool.map((club) => club.category))].sort();
   const selected = categories.includes(interest.value) ? interest.value : "";
   interest.replaceChildren(
@@ -139,6 +161,11 @@ function render() {
       club.description,
       club.category,
       club.keywords,
+      club.chineseName,
+      club.chineseDescription,
+      club.chineseCategory,
+      club.chineseDay,
+      club.day,
       ...(club.activities || []),
       club.goodFor,
     ]
@@ -147,6 +174,7 @@ function render() {
       .toLocaleLowerCase();
     return (
       (!selected || club.category === selected) &&
+      (!day || (day === "Unconfirmed" ? club.pending : club.day === day)) &&
       terms.every((term) => words.includes(term))
     );
   });
@@ -170,7 +198,7 @@ function render() {
   document.querySelector("#count").textContent =
     visible.length +
     (visible.length === 1 ? " listing" : " listings") +
-    (selected || terms.length ? " matching your filters" : "");
+    (selected || day || terms.length ? " matching your filters" : "");
   document.querySelector("#empty").hidden = visible.length !== 0;
   const noSaved = collection === "saved" && !pool.length;
   document.querySelector("#empty-message").textContent = noSaved
@@ -181,7 +209,7 @@ function render() {
     : "Clear filters";
   document.querySelector("#collection-note").textContent = {
     school:
-      "Performing groups named on WLSA’s CCA page. Ask the school about openings this term.",
+      "Activity days are from 9 September 2026. WLSA Band Club’s day awaits confirmation.",
     examples:
       "Sample ideas for a student club. Open one to see what a meeting could look like.",
     saved: "Your shortlist is stored in this browser.",
@@ -192,6 +220,7 @@ collectionButtons.forEach((button) =>
     chooseCollection(button.dataset.collection),
   ),
 );
+activityDay.addEventListener("change", render);
 interest.addEventListener("change", render);
 search.addEventListener("input", render);
 document.querySelector("#empty-action").addEventListener("click", () => {
@@ -210,10 +239,31 @@ function openClub(club) {
   dialogContent.replaceChildren(
     element("p", club.category, "club-row-category"),
     title,
-    element("p", club.description, "dialog-description"),
   );
   let draftAction;
-  if (club.source) {
+  if (club.number) {
+    if (club.chineseName !== club.name)
+      dialogContent.append(chinese(club.chineseName));
+    dialogContent.append(
+      element("h3", "Listed activity day"),
+      element("p", dayLabel(club)),
+    );
+    if (club.description)
+      dialogContent.append(
+        element("p", club.description, "dialog-description"),
+        chinese(club.chineseDescription),
+      );
+    const reference = element(
+      "a",
+      "9 September 2026 directory · entry " + club.number + " (CSV)",
+    );
+    reference.href = club.source;
+    reference.download = "";
+    const line = element("p", undefined, "profile-source");
+    line.append(reference);
+    dialogContent.append(line);
+  } else if (club.source) {
+    dialogContent.append(element("p", club.description, "dialog-description"));
     const source = element("a", "Read the school’s listing");
     source.href = club.source;
     const reference = element("p", undefined, "profile-source");
@@ -234,6 +284,7 @@ function openClub(club) {
       element("p", club.question, "profile-question"),
     );
   } else {
+    dialogContent.append(element("p", club.description, "dialog-description"));
     const list = element("ul");
     list.append(...club.activities.map((activity) => element("li", activity)));
     dialogContent.append(
