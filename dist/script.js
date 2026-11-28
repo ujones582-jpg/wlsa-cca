@@ -153,6 +153,38 @@ function matchesDay(club, day) {
   return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
 }
 
+const subjectIndex = document.querySelector("#subject-index");
+const subjectPrints = new Map([
+  ["Arts & Expression", "masks"],
+  ["Humanities & Society", "notebook"],
+  ["Science & Exploration", "microscope"],
+  ["Sports", "shoe"],
+]);
+
+function subjectPrint(category) {
+  const print = element("span", undefined, "subject-print");
+  print.dataset.print = subjectPrints.get(category);
+  print.setAttribute("aria-hidden", "true");
+  return print;
+}
+
+for (const category of subjectPrints.keys()) {
+  const button = element("button");
+  button.type = "button";
+  button.dataset.subject = category;
+  const label = element("span", category);
+  const translation = schoolDirectory.find(
+    (club) => club.category === category,
+  )?.chineseCategory;
+  if (translation) label.append(chinese(translation));
+  button.append(subjectPrint(category), label);
+  button.addEventListener("click", () => {
+    interest.value = interest.value === category ? "" : category;
+    applyFilters();
+  });
+  subjectIndex.append(button);
+}
+
 function render(category = interest.value) {
   const pool = clubs.filter(inCollection);
   activityDay.parentElement.hidden = !pool.some((club) => club.number);
@@ -180,7 +212,20 @@ function render(category = interest.value) {
       Boolean(option.value) &&
       !byInterest.some((club) => matchesDay(club, option.value));
   }
-  interest.parentElement.hidden = categories.length < 2;
+  const illustrated =
+    collection === "school" &&
+    categories.every((name) => subjectPrints.has(name));
+  subjectIndex.hidden = !illustrated;
+  interest.parentElement.hidden = illustrated || categories.length < 2;
+  if (illustrated) {
+    for (const button of subjectIndex.children) {
+      button.disabled = !available.has(button.dataset.subject);
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.subject === selected),
+      );
+    }
+  }
   const terms = search.value
     .trim()
     .toLocaleLowerCase()
@@ -249,7 +294,7 @@ function render(category = interest.value) {
     : "Clear filters";
   document.querySelector("#collection-note").textContent = {
     school:
-      "Activity days are from 9 September 2026. WLSA Band Club’s day awaits confirmation.",
+      "Choose a subject or search by name. Activity days follow the 9 September list.",
     examples:
       "Sample ideas for a student club. Open one to see what a meeting could look like.",
     saved: "Your shortlist is stored in this browser.",
@@ -294,8 +339,12 @@ function directoryProfile(club) {
   const heading = element("header", undefined, "profile-heading");
   const title = element("h2", club.name);
   title.id = "dialog-title";
-  heading.append(title);
-  if (club.chineseName !== club.name) heading.append(chinese(club.chineseName));
+  const names = element("div", undefined, "profile-names");
+  names.append(title);
+  if (club.chineseName !== club.name) names.append(chinese(club.chineseName));
+  heading.append(names);
+  if (subjectPrints.has(club.category))
+    heading.append(subjectPrint(club.category));
   const day = element("dl", undefined, "profile-day");
   const value = element("dd", club.day + " · ");
   value.append(chinese(club.chineseDay));

@@ -38,18 +38,20 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="section-label">WLSA Shanghai Academy</p>
-          <h1 id="hero-title">Club directory</h1>
-          <p>
-            Browse 101 clubs in WLSA’s 9 September 2026 directory. Search by
-            English or Chinese name, or pick an activity day.
-          </p>
+          <h1 id="hero-title">
+            The club book<span lang="zh-CN">社团手册</span>
+          </h1>
+          <p>101 clubs from the September 2026 directory.</p>
         </div>
-        <img
-          src="assets/cca-rehearsal.jpg"
-          alt="A conductor leads student musicians in a rehearsal room at WLSA"
-          width="1274"
-          height="849"
-        />
+        <figure class="cover-photo">
+          <img
+            src="assets/cca-rehearsal.jpg"
+            alt="A conductor leads student musicians in a rehearsal room at WLSA"
+            width="1274"
+            height="849"
+          />
+          <figcaption>Ensemble rehearsal at WLSA</figcaption>
+        </figure>
       </section>
       <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
@@ -91,12 +93,18 @@
                 Saved (<span id="saved-count">0</span>)
               </button>
             </div>
+            <div
+              id="subject-index"
+              role="group"
+              aria-label="Filter clubs by subject"
+              hidden
+            ></div>
             <div class="toolbar">
               <label class="search"
                 ><input
                   id="search"
                   type="search"
-                  placeholder="Search English or Chinese names"
+                  placeholder="Club name / 社团名"
                   aria-label="Search this collection"
               /></label>
               <label class="interest" hidden
