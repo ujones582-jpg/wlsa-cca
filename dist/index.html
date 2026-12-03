@@ -21,19 +21,29 @@
       <a class="brand" href="#top" aria-label="WLSA Clubs home"
         ><strong>WLSA</strong><span>Clubs</span></a
       >
-      <nav aria-label="Main navigation">
-        <a href="#explore">Browse clubs</a>
-      </nav>
+      <p class="school-name">WLSA Shanghai Academy</p>
     </header>
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="section-label">WLSA Shanghai Academy</p>
-          <h1 id="hero-title">
-            The club book<span lang="zh-CN">社团手册</span>
-          </h1>
+          <h1 id="hero-title">The club book</h1>
+          <p class="hero-zh" lang="zh-CN">社团手册</p>
+          <p class="hero-description">
+            Find a club by name, interest or activity day.
+          </p>
+          <a class="hero-link" href="#explore">Browse clubs</a>
+          <p class="hero-edition">101 clubs</p>
         </div>
-        <p class="hero-edition">101 clubs</p>
+        <figure class="hero-photo">
+          <img
+            src="assets/calligraphy-study.jpg"
+            width="1280"
+            height="852"
+            alt="A brush, an ink bowl and hands practising Chinese calligraphy"
+            fetchpriority="high"
+          />
+          <figcaption>Illustrative image</figcaption>
+        </figure>
       </section>
       <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
@@ -95,7 +105,7 @@
                 </select></label
               >
               <label class="interest" hidden
-                >Activity day
+                ><span class="activity-day-label">Activity day</span>
                 <select id="activity-day">
                   <option value="">All days</option>
                   <option>Monday</option>

@@ -1,12 +1,29 @@
+@font-face {
+  font-family: Baskervville;
+  src: url("assets/fonts/baskervville.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("assets/fonts/source-sans.woff2") format("woff2");
+  font-weight: 400 750;
+  font-display: swap;
+}
+
 :root {
-  --navy: #152b57;
+  --navy: #0c2860;
+  --blue: #164581;
+  --display: Baskervville, Georgia, "Times New Roman", serif;
+  --text: "Source Sans 3", system-ui, sans-serif;
+  --pale-blue: #eef4fc;
+  --blue-frame: #e5edf8;
   --ink: #17243a;
   --muted: #526078;
   --line: #d7dee8;
   --paper: #fff;
-  --soft: #f4f4ef;
-  --focus: #bd7d36;
-  --rust: #873b2a;
+  --soft: #f3f7fd;
+  --focus: #2861a0;
+  --accent: #28568a;
 }
 * {
   box-sizing: border-box;
@@ -18,10 +35,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font:
-    16px/1.5 Arial,
-    Helvetica,
-    sans-serif;
+  font: 16px/1.5 var(--text);
 }
 button,
 input,
@@ -58,12 +72,6 @@ a {
   width: min(100% - 56px, 1160px);
   margin-inline: auto;
 }
-.section-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--navy);
-  margin: 0 0 12px;
-}
 h1,
 h2,
 h3,
@@ -73,7 +81,7 @@ p {
 }
 h1,
 h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--display);
   font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1.08;
@@ -111,61 +119,98 @@ h2 {
   border-left: 1px solid var(--navy);
   padding-left: 10px;
 }
-.header nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  text-decoration: none;
-  color: var(--ink);
-  white-space: nowrap;
+.school-name {
+  margin: 0;
+  text-align: end;
+  color: var(--muted);
+  font: 400 15px/1.3 var(--text);
 }
-.header nav a:hover,
 .footer a:hover {
   text-decoration: underline;
 }
 .hero {
-  width: min(100% - 56px, 1160px);
-  margin: 24px auto 0;
-  padding: clamp(20px, 3vw, 34px);
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 18px;
-  border-block: 2px solid var(--navy);
-  background: #f3f0df;
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4.5vw, 72px);
+  padding-block: 39px 40px;
   color: var(--navy);
+  font-family: var(--text);
+}
+.hero-copy {
+  border-top: 3px solid var(--blue);
+  padding-top: 25px;
 }
 .hero h1 {
-  font-size: clamp(38px, 5.4vw, 68px);
-  font-style: italic;
-  line-height: 1.02;
   margin: 0;
+  font: 400 clamp(47px, 6.1vw, 86px) / 0.99 var(--display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
 }
-.hero h1 span {
-  display: inline-block;
-  margin-inline-start: 0.65em;
-  font: 600 clamp(17px, 2vw, 26px) / 1.3 serif;
-  letter-spacing: 0.12em;
-  color: var(--rust);
+.hero-zh {
+  margin: 12px 0 0;
+  color: #2e609a;
+  font-size: clamp(20px, 2.05vw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.085em;
+}
+.hero-description {
+  max-width: 32ch;
+  margin: 16px 0 0;
+  color: #354d68;
+  font-size: clamp(17px, 1.58vw, 22px);
+  line-height: 1.4;
+}
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 19px;
+  min-height: 48px;
+  padding: 8px 21px;
+  background: var(--blue);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hero-link:hover {
+  text-decoration: underline;
 }
 .hero-edition {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink);
+  display: inline-block;
+  margin: 0 0 0 14px;
+  color: var(--accent);
+  font-weight: 620;
   white-space: nowrap;
 }
+.hero-photo {
+  margin: 0 16px 0 0;
+}
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: clamp(270px, 24vw, 352px);
+  object-fit: cover;
+  object-position: 52% 54%;
+  box-shadow: 16px 16px var(--blue-frame);
+}
+.hero-photo figcaption {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
 .explore {
-  padding: 26px 0 48px;
+  padding: 26px 0 40px;
+  background: var(--pale-blue);
+  border-block: 1px solid var(--line);
 }
 .directory-heading {
   margin: 0 0 5px;
-  font-size: clamp(27px, 3vw, 38px);
+  font-size: clamp(30px, 3.1vw, 44px);
 }
 .directory-heading span {
   display: inline-block;
   margin-inline-start: 0.4em;
-  color: var(--rust);
+  color: var(--accent);
   font-size: 0.55em;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -200,7 +245,7 @@ h2 {
 }
 .search input,
 .interest select {
-  border: 1px solid #aab6c6;
+  border: 1px solid #93a9c2;
   border-radius: 0;
   padding: 11px 12px;
   color: var(--ink);
@@ -233,13 +278,12 @@ h2 {
 }
 .club-row h3 {
   margin: 0;
-  font:
-    normal 28px/1.22 Georgia,
-    serif;
+  font: 400 29px/1.18 var(--display);
+  color: var(--navy);
 }
 .club-row h3 a {
   text-decoration-thickness: 1px;
-  text-decoration-color: #a6b4c6;
+  text-decoration-color: #8ba8c5;
 }
 .club-row h3 a:hover {
   text-decoration-color: var(--navy);
@@ -274,7 +318,7 @@ h2 {
   text-underline-offset: 3px;
 }
 .save-button[aria-pressed="true"] {
-  color: var(--rust);
+  color: var(--accent);
   font-weight: 700;
 }
 .profile-source {
@@ -332,9 +376,6 @@ h2 {
   color: var(--navy);
   padding: 0 4px;
 }
-#dialog-content {
-  padding: 25px;
-}
 .club-dialog h2 {
   font-size: 42px;
   margin: 4px 0 10px;
@@ -390,8 +431,7 @@ h2 {
   margin: 9px 0 0;
 }
 .footer {
-  border-top: 1px solid var(--line);
-  padding-block: 30px 42px;
+  padding-block: 23px 32px;
   display: flex;
   justify-content: space-between;
   align-items: start;
@@ -423,8 +463,7 @@ h2 {
   }
 }
 @media (max-width: 650px) {
-  .wrap,
-  .hero {
+  .wrap {
     width: min(calc(100% - 36px), 1160px);
   }
   .header {
@@ -530,24 +569,25 @@ h2 {
   }
 }
 
-#club-dialog[data-kind="directory"] {
+#club-dialog {
   width: min(640px, calc(100% - 24px));
-  background: #fffefa;
+  background: var(--paper);
   border: 0;
-  border-top: 4px solid var(--navy);
+  border-top: 3px solid var(--blue);
 }
-#club-dialog[data-kind="directory"] .dialog-top {
+#club-dialog .dialog-top {
   padding: 4px clamp(18px, 5vw, 36px);
-  background: #fffefa;
-  font-size: 14px;
+  background: var(--pale-blue);
+  font-size: 15px;
 }
-#club-dialog[data-kind="directory"] #dialog-content {
+#dialog-content {
   padding: clamp(20px, 4vw, 36px);
 }
 .profile-heading h2 {
   font-size: clamp(32px, 4.5vw, 54px);
   line-height: 1.09;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
+  color: var(--navy);
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -562,8 +602,9 @@ h2 {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 0;
-  margin: 22px 0;
+  padding: 10px 12px;
+  margin: 17px 0;
+  background: var(--pale-blue);
   border-block: 1px solid var(--line);
 }
 .profile-day dt {
@@ -630,77 +671,45 @@ h2 {
 #subject-index {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 14px;
-  row-gap: 2px;
-  margin: 6px 0 8px;
+  gap: 7px 22px;
+  margin: 10px 0 7px;
 }
 #subject-index button {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   text-align: left;
-  gap: 10px;
+  gap: 6px;
   color: var(--navy);
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
-  min-height: 60px;
-  padding: 3px 0;
-  font:
-    600 15px/1.2 Arial,
-    sans-serif;
+  border-top: 2px solid #7192bb;
+  min-height: 55px;
+  padding: 7px 4px 5px;
+  font: 650 17px/1.2 var(--text);
 }
 #subject-index button[aria-pressed="true"] {
-  border-color: var(--rust);
-  color: var(--rust);
+  border-color: var(--blue);
+  background: #dce9fa;
 }
 #subject-index button:hover:enabled:not([aria-pressed="true"]) {
-  border-color: var(--line);
+  background: var(--soft);
 }
 #subject-index button:disabled {
-  opacity: 0.45;
+  opacity: 0.48;
   cursor: default;
 }
-#subject-index [lang="zh-CN"] {
+.subject-label [lang="zh-CN"] {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 400;
 }
-.subject-print {
-  flex: none;
-  display: block;
-  width: 56px;
-  aspect-ratio: 1;
-  background: url("assets/subject-prints.jpg") no-repeat;
-  background-size: 200% 200%;
-  mix-blend-mode: multiply;
-}
-[data-print="masks"] {
-  background-position: 0 0;
-}
-[data-print="notebook"] {
-  background-position: 100% 0;
-}
-[data-print="microscope"] {
-  background-position: 0 100%;
-}
-[data-print="shoe"] {
-  background-position: 100% 100%;
-}
-.profile-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-.profile-names {
-  min-width: 0;
-}
-.profile-heading .subject-print {
-  width: clamp(64px, 14vw, 104px);
-}
-.profile-day {
-  border-top: 2px solid var(--navy);
+.subject-count {
+  color: var(--accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 900px) {
   #subject-index {
@@ -715,34 +724,66 @@ h2 {
   }
 }
 @media (max-width: 650px) {
-  .hero {
-    display: block;
-    margin-top: 12px;
-    padding: 15px 16px;
+  #subject-index:not([hidden]) + .toolbar .interest {
+    gap: 0;
   }
-  .hero .section-label {
-    font-size: 12px;
-    margin-bottom: 5px;
+  #subject-index:not([hidden]) + .toolbar .activity-day-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .school-name {
+    max-width: 126px;
+    font-size: 13px;
+  }
+  .hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-block: 16px 15px;
+  }
+  .hero-copy {
+    padding-top: 16px;
   }
   .hero h1 {
-    font-size: clamp(32px, 8vw, 45px);
+    font-size: clamp(42px, 12vw, 64px);
   }
-  .hero h1 span {
-    margin-inline-start: 0.45em;
-  }
-  .hero-edition {
+  .hero-zh {
     margin-top: 8px;
   }
+  .hero-description {
+    max-width: none;
+    margin-top: 9px;
+  }
+  .hero-link {
+    min-height: 44px;
+    margin-top: 15px;
+    padding-inline: 16px;
+  }
+  .hero-edition {
+    display: inline-block;
+    margin: 0 0 0 12px;
+  }
+  .hero-photo {
+    margin-right: 10px;
+  }
+  .hero-photo img {
+    height: clamp(120px, 33vw, 155px);
+    box-shadow: 10px 10px var(--blue-frame);
+  }
+  .hero-photo figcaption {
+    margin-top: 14px;
+  }
+  #subject-index {
+    gap: 6px 12px;
+  }
   #subject-index button {
-    gap: 6px;
-    min-height: 52px;
-    font-size: 14px;
-  }
-  #subject-index .subject-print {
-    width: clamp(36px, 11vw, 45px);
-  }
-  .profile-heading {
-    gap: 8px;
+    min-height: 45px;
+    font-size: 15px;
+    padding-block: 5px 4px;
   }
 }
 
@@ -754,6 +795,7 @@ h2 {
   border: 0;
   padding: 0;
   margin: 8px 0 0;
+  background: none;
 }
 .profile-compact .profile-day dt {
   position: absolute;

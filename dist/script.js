@@ -150,30 +150,17 @@ function matchesDay(club, day) {
 }
 
 const subjectIndex = document.querySelector("#subject-index");
-const subjectPrints = new Map([
-  ["Arts & Expression", "masks"],
-  ["Humanities & Society", "notebook"],
-  ["Science & Exploration", "microscope"],
-  ["Sports", "shoe"],
-]);
+const subjectGroups = new Map(
+  schoolDirectory.map((club) => [club.category, club.chineseCategory]),
+);
 
-function subjectPrint(category) {
-  const print = element("span", undefined, "subject-print");
-  print.dataset.print = subjectPrints.get(category);
-  print.setAttribute("aria-hidden", "true");
-  return print;
-}
-
-for (const category of subjectPrints.keys()) {
+for (const [category, translation] of subjectGroups) {
   const button = element("button");
   button.type = "button";
   button.dataset.subject = category;
-  const label = element("span", category);
-  const translation = schoolDirectory.find(
-    (club) => club.category === category,
-  )?.chineseCategory;
-  if (translation) label.append(chinese(translation));
-  button.append(subjectPrint(category), label);
+  const label = element("span", category, "subject-label");
+  label.append(chinese(translation));
+  button.append(label, element("span", "", "subject-count"));
   button.addEventListener("click", () => {
     interest.value = interest.value === category ? "" : category;
     applyFilters();
@@ -208,12 +195,12 @@ function render(category = interest.value) {
       Boolean(option.value) &&
       !byInterest.some((club) => matchesDay(club, option.value));
   }
-  const illustrated =
+  const showSubjects =
     collection === "school" &&
-    categories.every((name) => subjectPrints.has(name));
-  subjectIndex.hidden = !illustrated;
-  interest.parentElement.hidden = illustrated || categories.length < 2;
-  if (illustrated) {
+    categories.every((name) => subjectGroups.has(name));
+  subjectIndex.hidden = !showSubjects;
+  interest.parentElement.hidden = showSubjects || categories.length < 2;
+  if (showSubjects) {
     for (const button of subjectIndex.children) {
       button.disabled = !available.has(button.dataset.subject);
       button.setAttribute(
@@ -227,7 +214,7 @@ function render(category = interest.value) {
     .toLocaleLowerCase()
     .split(/\s+/)
     .filter(Boolean);
-  const visible = pool.filter((club) => {
+  const matching = pool.filter((club) => {
     const words = [
       club.name,
       club.description,
@@ -244,12 +231,21 @@ function render(category = interest.value) {
       .filter(Boolean)
       .join(" ")
       .toLocaleLowerCase();
-    return (
-      (!selected || club.category === selected) &&
-      matchesDay(club, day) &&
-      terms.every((term) => words.includes(term))
-    );
+    return matchesDay(club, day) && terms.every((term) => words.includes(term));
   });
+  if (showSubjects) {
+    const counts = new Map();
+    for (const club of matching) {
+      counts.set(club.category, (counts.get(club.category) || 0) + 1);
+    }
+    for (const button of subjectIndex.children) {
+      button.querySelector(".subject-count").textContent =
+        counts.get(button.dataset.subject) || "0";
+    }
+  }
+  const visible = matching.filter(
+    (club) => !selected || club.category === selected,
+  );
   if (terms.length) {
     const phrase = terms.join(" ");
     const rank = (club) => {
@@ -331,8 +327,6 @@ function directoryProfile(club, idea) {
   names.append(title);
   if (club.chineseName !== club.name) names.append(chinese(club.chineseName));
   heading.append(names);
-  if (subjectPrints.has(club.category))
-    heading.append(subjectPrint(club.category));
   const day = element("dl", undefined, "profile-day");
   const value = element("dd", club.day + " · ");
   value.append(chinese(club.chineseDay));
@@ -370,7 +364,6 @@ function openClub(club) {
       : "Example idea";
   if (club.number) section.append(" / ", chinese(club.chineseCategory));
   document.title = club.name + " | WLSA Clubs";
-  dialog.dataset.kind = club.number ? "directory" : "other";
   dialog.classList.toggle(
     "profile-compact",
     Boolean(club.number && !club.description && !idea),
