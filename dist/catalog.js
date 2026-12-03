@@ -123,21 +123,3 @@ const clubs = [
     goodFor: "Singing or keeping time is enough to take part.",
   },
 ];
-
-// Short profile copy edited from the September directory. The CSV retains the original wording.
-const profileSummaries = {
-  "cca-10":
-    "FruitSip Lab works on recipes for fruit tea and milk tea. The club also plans to make drinks for campus events, learn about the drinks industry and take part in community service.",
-  "cca-20":
-    "NutriTrace starts with traditional Chinese foods and asks how their ingredients affect the body.",
-  "cca-21":
-    "Members study how technology affects society. They use workshops, fieldwork and independent research to write reports and explain their findings to a wider audience.",
-  "cca-40":
-    "Sleep, memory, procrastination and habits are the club’s starting points. Members discuss these questions and try small experiments.",
-  "cca-42":
-    "Members bring in ideas from fashion, makeup, film and photography and share what catches their eye.",
-  "cca-53":
-    "Plant scents, handmade products and campus ecology are the subjects here. Members draw on chemistry, biology and design to explore how scents and sustainable practices could fit into campus life.",
-  "cca-72":
-    "Members give talks and swap resources on maths beyond the exam syllabus, including its connections to data science, game theory and philosophy.",
-};

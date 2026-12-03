@@ -233,7 +233,6 @@ function render(category = interest.value) {
       club.description,
       club.category,
       club.keywords,
-      profileSummaries[club.id],
       club.chineseName,
       club.chineseDescription,
       club.chineseCategory,
@@ -324,7 +323,7 @@ document.querySelector("#show-more").addEventListener("click", () => {
   cards.children[firstNew]?.querySelector("a").focus();
 });
 
-function directoryProfile(club) {
+function directoryProfile(club, idea) {
   const heading = element("header", undefined, "profile-heading");
   const title = element("h2", club.name);
   title.id = "dialog-title";
@@ -340,26 +339,29 @@ function directoryProfile(club) {
   if (club.pending) value.append(element("small", "Awaiting confirmation"));
   day.append(element("dt", "Listed activity day"), value);
   dialogContent.replaceChildren(heading);
-  if (!club.description) {
+  if (!club.description && !idea) {
     names.append(day);
     return;
   }
   dialogContent.append(day);
   const translation = element("details", undefined, "profile-translation");
-  const summary = element("summary", "中文简介");
+  const summary = element("summary", idea ? "活动建议（中文）" : "中文简介");
   translation.lang = "zh-CN";
-  translation.append(summary, element("p", club.chineseDescription));
+  translation.append(
+    summary,
+    element("p", idea ? idea.chinese : club.chineseDescription),
+  );
+  if (idea) {
+    dialogContent.append(element("h3", "Suggested activity"));
+  }
   dialogContent.append(
-    element(
-      "p",
-      profileSummaries[club.id] || club.description,
-      "profile-prose",
-    ),
+    element("p", idea ? idea.english : club.description, "profile-prose"),
     translation,
   );
 }
 
 function openClub(club) {
+  const idea = profileIdeas[club.id];
   const section = document.querySelector("#profile-kind");
   section.textContent = club.number
     ? club.category
@@ -371,7 +373,7 @@ function openClub(club) {
   dialog.dataset.kind = club.number ? "directory" : "other";
   dialog.classList.toggle(
     "profile-compact",
-    Boolean(club.number && !club.description),
+    Boolean(club.number && !club.description && !idea),
   );
   if (!club.number) {
     const title = element("h2", club.name);
@@ -382,7 +384,7 @@ function openClub(club) {
     );
   }
   if (club.number) {
-    directoryProfile(club);
+    directoryProfile(club, idea);
   } else if (club.source) {
     dialogContent.append(element("p", club.description, "dialog-description"));
     const source = element("a", "Read the school’s listing");
@@ -425,7 +427,7 @@ function openClub(club) {
     const browse = element("button", "Browse " + club.day + " clubs");
     browse.type = "button";
     browse.dataset.browseDay = club.day;
-    const source = element("a", "9 Sep 2026 · directory CSV");
+    const source = element("a", "Source directory (CSV)");
     source.href = club.source;
     source.download = "";
     foot.append(browse, source);

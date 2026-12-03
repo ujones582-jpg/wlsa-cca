@@ -8,7 +8,7 @@ From the repository root, run `python3 -m http.server 8000 --directory dist`, th
 
 ## Where the listings come from
 
-The school collection uses all 101 rows of the bilingual WLSA directory dated 9 September 2026. Seven rows include descriptions. WLSA Band Club’s Tuesday listing is marked as awaiting confirmation. The earlier performing-group profiles remain accessible through existing links and saved lists.
+The school collection uses all 101 rows of the bilingual WLSA directory dated 9 September 2026. Seven rows include descriptions. Bilingual activity suggestions for 74 other profiles live in `dist/profile-ideas.js`. WLSA Band Club’s Tuesday listing is marked as awaiting confirmation. The earlier performing-group profiles remain accessible through existing links and saved lists.
 
 The source CSV is in `dist/data/`. Run `python3 scripts/import_directory.py` after editing that snapshot to update `dist/directory.js`. Club links use the original entry numbers. The six student project examples are in `dist/catalog.js`.
 
