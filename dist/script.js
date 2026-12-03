@@ -124,29 +124,25 @@ function listingRow(club, showKind) {
   link.dataset.open = club.id;
   title.append(link);
   body.append(title);
+  const details = element("p", undefined, "club-row-meta");
   if (club.number) {
-    const details = element("p");
     if (club.chineseName !== club.name)
       details.append(chinese(club.chineseName), " · ");
-    details.append(dayLabel(club));
-    body.append(details);
-  } else body.append(element("p", club.description));
-  const kind = element(
-    "span",
-    collection === "saved"
-      ? club.source
-        ? "School listing"
-        : "Example idea"
-      : club.category,
-    "club-row-category",
-  );
+    details.append(element("span", dayLabel(club)));
+  } else {
+    details.append(element("span", club.description));
+  }
+  if (showKind) {
+    const label =
+      collection === "saved" && !club.source ? "Example idea" : club.category;
+    details.append(" · ", element("span", label, "club-row-category"));
+  }
+  body.append(details);
   const button = element("button", undefined, "save-button");
   button.type = "button";
   button.dataset.save = club.id;
   saveLabel(button, club);
-  row.append(body);
-  if (showKind) row.append(kind);
-  row.append(button);
+  row.append(body, button);
   return row;
 }
 function matchesDay(club, day) {
@@ -292,13 +288,6 @@ function render(category = interest.value) {
   document.querySelector("#empty-action").textContent = noSaved
     ? "Browse school listings"
     : "Clear filters";
-  document.querySelector("#collection-note").textContent = {
-    school:
-      "Choose a subject or search by name. Activity days follow the 9 September list.",
-    examples:
-      "Sample ideas for a student club. Open one to see what a meeting could look like.",
-    saved: "Your shortlist is stored in this browser.",
-  }[collection];
 }
 collectionButtons.forEach((button) =>
   button.addEventListener("click", () =>
@@ -350,21 +339,24 @@ function directoryProfile(club) {
   value.append(chinese(club.chineseDay));
   if (club.pending) value.append(element("small", "Awaiting confirmation"));
   day.append(element("dt", "Listed activity day"), value);
-  dialogContent.replaceChildren(heading, day);
-  if (club.description) {
-    const translation = element("details", undefined, "profile-translation");
-    const summary = element("summary", "中文简介");
-    translation.lang = "zh-CN";
-    translation.append(summary, element("p", club.chineseDescription));
-    dialogContent.append(
-      element(
-        "p",
-        profileSummaries[club.id] || club.description,
-        "profile-prose",
-      ),
-      translation,
-    );
+  dialogContent.replaceChildren(heading);
+  if (!club.description) {
+    names.append(day);
+    return;
   }
+  dialogContent.append(day);
+  const translation = element("details", undefined, "profile-translation");
+  const summary = element("summary", "中文简介");
+  translation.lang = "zh-CN";
+  translation.append(summary, element("p", club.chineseDescription));
+  dialogContent.append(
+    element(
+      "p",
+      profileSummaries[club.id] || club.description,
+      "profile-prose",
+    ),
+    translation,
+  );
 }
 
 function openClub(club) {
@@ -377,6 +369,10 @@ function openClub(club) {
   if (club.number) section.append(" / ", chinese(club.chineseCategory));
   document.title = club.name + " | WLSA Clubs";
   dialog.dataset.kind = club.number ? "directory" : "other";
+  dialog.classList.toggle(
+    "profile-compact",
+    Boolean(club.number && !club.description),
+  );
   if (!club.number) {
     const title = element("h2", club.name);
     title.id = "dialog-title";
