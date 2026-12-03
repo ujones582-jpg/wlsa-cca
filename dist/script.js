@@ -381,7 +381,6 @@ function openClub(club) {
       title,
     );
   }
-  let draftAction;
   if (club.number) {
     directoryProfile(club);
   } else if (club.source) {
@@ -410,11 +409,6 @@ function openClub(club) {
       list,
       element("p", club.goodFor),
     );
-    if (
-      typeof exampleDraftAction === "function" &&
-      !document.querySelector("#draft-form").hidden
-    )
-      draftAction = exampleDraftAction(club);
   }
   const actions = element("div", undefined, "dialog-actions");
   const save = element("button", undefined, "dialog-save");
@@ -424,7 +418,6 @@ function openClub(club) {
   copy.dataset.copy = club.id;
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
-  if (draftAction) actions.append(draftAction);
   actions.append(save, copy);
   dialogContent.append(actions, status);
   if (club.number) {
@@ -514,7 +507,7 @@ dialog.addEventListener("click", async (event) => {
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
   document.title = directoryTitle;
-  if (["draft", "browse"].includes(dialog.returnValue)) return;
+  if (dialog.returnValue === "browse") return;
   if (location.hash.startsWith("#club/")) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
     else {

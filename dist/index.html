@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="directory.js" defer></script>
     <script src="catalog.js" defer></script>
-    <script src="drafts.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -23,14 +22,14 @@
         ><strong>WLSA</strong><span>Clubs</span></a
       >
       <nav aria-label="Main navigation">
-        <a href="#explore">Browse clubs</a><a href="#draft">Draft a listing</a
-        ><a href="#about">About this project</a>
+        <a href="#explore">Browse clubs</a>
+        <a href="#about">About this project</a>
       </nav>
       <details class="mobile-nav">
         <summary>Menu</summary>
         <div>
-          <a href="#explore">Browse clubs</a><a href="#draft">Draft a listing</a
-          ><a href="#about">About this project</a>
+          <a href="#explore">Browse clubs</a>
+          <a href="#about">About this project</a>
         </div>
       </details>
     </header>
@@ -162,140 +161,6 @@
           </button>
         </div>
         <div id="dialog-content"></div>
-      </dialog>
-      <section class="draft-section" id="draft" aria-labelledby="draft-title">
-        <div class="wrap draft-layout">
-          <div class="draft-intro">
-            <h2 id="draft-title">Draft a club listing</h2>
-            <p>
-              Describe one thing you’d do at a meeting. You can save your idea
-              here and send a copy to a classmate.
-            </p>
-            <p id="draft-fallback">
-              The draft editor needs JavaScript. You can also write a club name,
-              interest area and meeting idea in a text file to share.
-            </p>
-            <p>
-              Thinking of starting the club at school?
-              <a href="https://www.wlsash.org.cn/admissions/faqs"
-                >Read WLSA’s guidance on proposing a club</a
-              >.
-            </p>
-          </div>
-          <form id="draft-form" class="draft-form" hidden>
-            <label for="draft-name">Club name</label
-            ><input
-              id="draft-name"
-              name="name"
-              maxlength="60"
-              placeholder="e.g. Film Circle"
-              required
-            />
-            <label for="draft-category">Interest area</label
-            ><select id="draft-category" name="category" required>
-              <option value="" disabled selected>Choose an area</option>
-              <option>Arts</option>
-              <option>STEM</option>
-              <option>Service</option>
-              <option>Ideas</option>
-              <option>Sports</option>
-              <option>Other</option>
-            </select>
-            <label for="draft-description"
-              >What would members do?
-              <span class="field-limit" id="description-limit"
-                >240 characters max</span
-              ></label
-            ><textarea
-              id="draft-description"
-              name="description"
-              aria-describedby="description-limit"
-              rows="4"
-              maxlength="240"
-              placeholder="One or two sentences is enough"
-              required
-            ></textarea>
-            <div class="draft-form-actions">
-              <button id="preview-draft" type="submit">Preview listing</button
-              ><button id="cancel-draft-edit" type="button" hidden>
-                Cancel edit
-              </button>
-            </div>
-          </form>
-          <div id="draft-preview" class="draft-preview" hidden>
-            <div>
-              <span id="draft-preview-category"></span>
-              <h3 id="draft-preview-name" tabindex="-1"></h3>
-              <p id="draft-preview-description"></p>
-            </div>
-            <div class="draft-preview-actions">
-              <button id="save-draft" type="button">Save in this browser</button
-              ><button id="copy-draft" type="button">Copy draft text</button
-              ><span id="draft-copy-status" role="status"></span>
-            </div>
-          </div>
-          <section
-            class="saved-drafts"
-            aria-labelledby="saved-drafts-title"
-            hidden
-          >
-            <div class="saved-drafts-heading">
-              <div>
-                <h3 id="saved-drafts-title">
-                  My drafts <span id="draft-count">0</span>
-                </h3>
-              </div>
-              <p>
-                Download a saved draft to send it to a partner. Open their file
-                here to review it and keep a copy.
-              </p>
-            </div>
-            <div class="file-handoff">
-              <button id="open-draft-file" type="button">
-                Open a draft file</button
-              ><input
-                id="draft-file"
-                type="file"
-                accept=".json,application/json"
-                hidden
-              />
-            </div>
-            <div class="draft-status">
-              <span id="draft-status-text" role="status"></span
-              ><button id="undo-remove" type="button" hidden>
-                Undo remove
-              </button>
-            </div>
-            <div id="draft-list" class="draft-list"></div>
-          </section>
-        </div>
-      </section>
-      <dialog
-        class="club-dialog"
-        id="import-dialog"
-        aria-labelledby="import-title"
-      >
-        <div class="dialog-top">
-          <span>Draft from file</span
-          ><button
-            type="button"
-            id="close-import"
-            class="dialog-close"
-            aria-label="Close draft file"
-            autofocus
-          >
-            ×
-          </button>
-        </div>
-        <div class="import-content">
-          <p id="import-category" class="club-row-category"></p>
-          <h2 id="import-title"></h2>
-          <p id="import-description"></p>
-          <button type="button" class="import-save" id="import-save">
-            Keep a copy
-          </button>
-          <p id="import-status" role="status"></p>
-        </div>
       </dialog>
       <section class="context wrap" id="about" aria-labelledby="context-title">
         <h2 id="context-title">About this guide</h2>
