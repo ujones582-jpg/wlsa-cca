@@ -149,6 +149,8 @@ function matchesDay(club, day) {
   return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
 }
 
+document.querySelector("#directory-total").textContent = schoolDirectory.length;
+
 const subjectIndex = document.querySelector("#subject-index");
 const subjectGroups = new Map(
   schoolDirectory.map((club) => [club.category, club.chineseCategory]),
