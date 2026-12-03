@@ -23,15 +23,7 @@
       >
       <nav aria-label="Main navigation">
         <a href="#explore">Browse clubs</a>
-        <a href="#about">About this project</a>
       </nav>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <div>
-          <a href="#explore">Browse clubs</a>
-          <a href="#about">About this project</a>
-        </div>
-      </details>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
@@ -40,17 +32,10 @@
           <h1 id="hero-title">
             The club book<span lang="zh-CN">社团手册</span>
           </h1>
-          <p>101 clubs · <time datetime="2026-09-09">9 Sep 2026</time></p>
         </div>
-        <figure class="cover-photo">
-          <img
-            src="assets/cca-rehearsal.jpg"
-            alt="A conductor leads student musicians in a rehearsal room at WLSA"
-            width="1274"
-            height="849"
-          />
-          <figcaption>Ensemble rehearsal at WLSA</figcaption>
-        </figure>
+        <p class="hero-edition">
+          101 clubs · <time datetime="2026-09-09">9 Sep 2026</time>
+        </p>
       </section>
       <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
@@ -162,30 +147,11 @@
         </div>
         <div id="dialog-content"></div>
       </dialog>
-      <section class="context wrap" id="about" aria-labelledby="context-title">
-        <h2 id="context-title">About this guide</h2>
-        <div>
-          <p>
-            Names, categories and activity days come from the 9 September 2026
-            directory. Seven entries include descriptions in English and
-            Chinese.
-          </p>
-          <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
-            >Download the September directory (CSV)</a
-          >
-        </div>
-      </section>
     </main>
     <footer class="footer wrap">
       <div>
         <strong>WLSA Clubs</strong><span>Independent student prototype</span>
       </div>
-      <p>
-        Rehearsal photo from
-        <a href="https://www.wlsash.org.cn/campus-life/cca"
-          >WLSA Shanghai Academy</a
-        >.
-      </p>
       <a href="#top">Back to top</a>
     </footer>
   </body>

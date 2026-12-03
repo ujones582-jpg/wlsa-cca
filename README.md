@@ -18,10 +18,9 @@ Saved clubs are stored in each browser. A shared profile link opens the correspo
 
 ## Files to edit
 
-| File                            | Purpose                                                  |
-| ------------------------------- | -------------------------------------------------------- |
-| `dist/catalog.js`               | Club names, descriptions, example activities and sources |
-| `dist/index.html`               | Navigation and page sections                             |
-| `dist/styles.css`               | Desktop and mobile layout                                |
-| `dist/script.js`                | Directory search, shortlist and shareable profiles       |
-| `dist/assets/cca-rehearsal.jpg` | Rehearsal photograph from WLSA’s CCA page                |
+| File              | Purpose                                                  |
+| ----------------- | -------------------------------------------------------- |
+| `dist/catalog.js` | Club names, descriptions, example activities and sources |
+| `dist/index.html` | Navigation and page sections                             |
+| `dist/styles.css` | Desktop and mobile layout                                |
+| `dist/script.js`  | Directory search, shortlist and shareable profiles       |

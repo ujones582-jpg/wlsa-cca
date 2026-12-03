@@ -524,20 +524,6 @@ dialog.addEventListener("close", () => {
 });
 window.addEventListener("hashchange", syncProfileFromUrl);
 window.addEventListener("popstate", syncProfileFromUrl);
-const mobileNav = document.querySelector(".mobile-nav");
-mobileNav.addEventListener("click", (event) => {
-  if (event.target.closest("a")) mobileNav.open = false;
-});
-document.addEventListener("click", (event) => {
-  if (mobileNav.open && !mobileNav.contains(event.target))
-    mobileNav.open = false;
-});
-mobileNav.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && mobileNav.open) {
-    mobileNav.open = false;
-    mobileNav.querySelector("summary").focus();
-  }
-});
 window.addEventListener("storage", (event) => {
   if (memoryOnly || (event.key !== storageKey && event.key !== null)) return;
   try {
