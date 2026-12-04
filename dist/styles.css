@@ -218,6 +218,13 @@ h2 {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
+.index-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
 .directory-heading {
   margin: 0 0 5px;
   font-size: clamp(39px, 4.2vw, 58px);
@@ -254,7 +261,43 @@ h2 {
   gap: 16px;
   margin: 8px 0 4px;
 }
+.week-filter {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.week-filter button {
+  position: relative;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--navy);
+  background: transparent;
+  font-weight: 650;
+}
+.week-filter button:hover:enabled:not([aria-pressed="true"]) {
+  background: var(--pale-blue);
+}
+.week-filter button[aria-pressed="true"] {
+  border-bottom-color: var(--blue);
+  background: var(--pale-blue);
+}
+.week-filter button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.58;
+}
+.week-filter button:focus-visible {
+  z-index: 1;
+}
+.weekday-short {
+  display: none;
+}
 .search {
+  position: relative;
   flex: 1;
   max-width: 540px;
 }
@@ -281,7 +324,7 @@ h2 {
   font-size: 14px;
 }
 .cards {
-  border-top: 2px solid var(--navy);
+  border-top: 1px solid var(--line);
 }
 .club-row {
   display: grid;
@@ -290,6 +333,28 @@ h2 {
   gap: 22px;
   border-bottom: 1px solid var(--line);
   padding: 14px 0;
+}
+.club-row-scheduled {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 156px) auto;
+}
+.club-row-day {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 650;
+  margin: 0;
+}
+.club-row-day [lang="zh-CN"] {
+  color: var(--muted);
+  font-size: 13px;
+}
+.club-row-day small {
+  flex-basis: 100%;
+  color: #805227;
+  font-weight: 400;
 }
 .club-row h3 {
   margin: 0;
@@ -527,20 +592,24 @@ h2 {
 .saved-note:empty {
   display: none;
 }
-.result-summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 36px;
-}
-.result-summary p {
+.index-heading .result-count {
   margin: 0;
 }
+.search:has(#clear-filters:not([hidden])) input {
+  padding-inline-end: 92px;
+}
+.search:has(#clear-filters:not([hidden])) input::-webkit-search-cancel-button {
+  display: none;
+}
 #clear-filters {
-  background: transparent;
+  position: absolute;
+  inset-inline-end: 5px;
+  inset-block: 3px;
+  background: var(--paper);
   border: 0;
   color: var(--navy);
-  padding: 8px 0;
+  padding-inline: 8px;
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -715,7 +784,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  margin: 10px 0 2px;
+  margin: 10px 0 5px;
 }
 #subject-index button {
   display: grid;
@@ -765,25 +834,39 @@ h2 {
   #subject-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .with-subjects .toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-  .with-subjects .toolbar .search {
-    grid-column: auto;
+  .week-filter {
+    grid-column: 1/-1;
   }
 }
 @media (max-width: 650px) {
-  .with-subjects .toolbar .interest {
+  .week-filter {
     gap: 0;
   }
-  .with-subjects .toolbar .activity-day-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .week-filter button {
+    flex: 1 0 auto;
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .weekday-full {
+    display: none;
+  }
+  .weekday-short {
+    display: inline;
+  }
+  .club-row-scheduled {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .club-row-scheduled .save-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .club-row-day {
+    grid-column: 1;
+    font-size: 14px;
+  }
+  .club-row-day small {
+    flex-basis: auto;
   }
   .school-name {
     max-width: 126px;
@@ -868,10 +951,10 @@ h2 {
 
 @media (max-width: 480px) and (max-height: 720px) {
   .hero-inner {
-    padding-block: 18px;
+    padding-block: 14px;
   }
   .hero h1 {
-    font-size: clamp(40px, 11.9vw, 49px);
+    font-size: clamp(38px, 11vw, 47px);
   }
   .hero-description {
     display: none;
@@ -880,6 +963,25 @@ h2 {
     margin-top: 10px;
   }
   .explore {
-    padding-top: 16px;
+    padding-top: 13px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .club-row {
+    padding-block: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .index-heading .directory-heading {
+    font-size: 34px;
+  }
+  .directory-heading span {
+    font-size: 14px;
+  }
+  .week-filter button {
+    font-size: 13px;
+    padding-inline: 3px;
   }
 }

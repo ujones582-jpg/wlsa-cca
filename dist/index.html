@@ -41,9 +41,12 @@
       </section>
       <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
-          <h2 class="directory-heading" id="explore-title">
-            Club index <span lang="zh-CN">社团索引</span>
-          </h2>
+          <div class="index-heading">
+            <h2 class="directory-heading" id="explore-title">
+              Club index <span lang="zh-CN">社团索引</span>
+            </h2>
+            <p class="result-count" id="count" role="status"></p>
+          </div>
           <p id="directory-fallback">
             Download the source list in
             <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
@@ -64,30 +67,30 @@
           </div>
           <div id="directory-controls" hidden>
             <div class="toolbar">
-              <label class="search"
-                ><input
+              <div class="search">
+                <input
                   id="search"
                   type="search"
                   placeholder="Club name / 社团名"
                   aria-label="Search this collection"
-              /></label>
+                />
+                <button id="clear-filters" type="button" hidden>
+                  Clear filters
+                </button>
+              </div>
               <label class="interest" hidden
                 >Interest
                 <select id="interest">
                   <option value="">All interests</option>
                 </select></label
               >
-              <label class="interest" hidden
-                ><span class="activity-day-label">Activity day</span>
-                <select id="activity-day">
-                  <option value="">All days</option>
-                  <option>Monday</option>
-                  <option>Tuesday</option>
-                  <option>Wednesday</option>
-                  <option>Thursday</option>
-                  <option>Unconfirmed</option>
-                </select>
-              </label>
+              <div
+                id="week-filter"
+                class="week-filter"
+                role="group"
+                aria-label="Filter by activity day"
+                hidden
+              ></div>
             </div>
             <div
               class="collections"
@@ -122,12 +125,6 @@
               aria-label="Filter clubs by subject"
               hidden
             ></div>
-            <div class="result-summary">
-              <p class="result-count" id="count" role="status"></p>
-              <button id="clear-filters" type="button" hidden>
-                Clear filters
-              </button>
-            </div>
             <div class="cards" id="cards"></div>
             <button
               class="show-more"

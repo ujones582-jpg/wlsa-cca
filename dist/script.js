@@ -1,7 +1,7 @@
 // catalog.js supplies the listings and their permanent link IDs.
 const cards = document.querySelector("#cards");
 const search = document.querySelector("#search");
-const activityDay = document.querySelector("#activity-day");
+const weekFilter = document.querySelector("#week-filter");
 const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
 const directoryTitle = document.title;
@@ -12,6 +12,7 @@ const collectionButtons = document.querySelectorAll("[data-collection]");
 const storageKey = "wlsa-cca-saved-clubs";
 const byId = new Map(clubs.map((club) => [club.id, club]));
 let collection = "school";
+let selectedDay = "";
 let saved;
 let memoryOnly = false;
 function readSaved() {
@@ -46,13 +47,13 @@ function chooseCollection(next) {
   browseState.set(collection, {
     query: search.value,
     category: interest.value,
-    day: activityDay.value,
+    day: selectedDay,
     shown,
   });
   collection = next;
   const state = browseState.get(next);
   search.value = state?.query || "";
-  activityDay.value = state?.day || "";
+  selectedDay = state?.day || "";
   shown = state?.shown || batchSize;
   collectionButtons.forEach((button) =>
     button.setAttribute(
@@ -113,12 +114,12 @@ function chinese(text) {
   return part;
 }
 
-function dayLabel(club) {
-  return club.pending ? club.day + " (awaiting confirmation)" : club.day;
-}
-
 function listingRow(club, showKind) {
-  const row = element("article", undefined, "club-row");
+  const row = element(
+    "article",
+    undefined,
+    club.number ? "club-row club-row-scheduled" : "club-row",
+  );
   const body = element("div", undefined, "club-row-content");
   const title = element("h3");
   const link = element("a", club.name);
@@ -127,28 +128,74 @@ function listingRow(club, showKind) {
   title.append(link);
   body.append(title);
   const details = element("p", undefined, "club-row-meta");
-  if (club.number) {
-    if (club.chineseName !== club.name)
-      details.append(chinese(club.chineseName), " · ");
-    details.append(element("span", dayLabel(club)));
-  } else {
-    details.append(element("span", club.description));
+  if (club.number && club.chineseName !== club.name) {
+    details.append(chinese(club.chineseName));
   }
+  if (!club.number) details.append(element("span", club.description));
   if (showKind) {
     const label =
       collection === "saved" && !club.source ? "Example idea" : club.category;
-    details.append(" · ", element("span", label, "club-row-category"));
+    if (details.childNodes.length) details.append(" / ");
+    details.append(element("span", label, "club-row-category"));
   }
-  body.append(details);
+  if (details.childNodes.length) body.append(details);
+  row.append(body);
+  if (club.number) {
+    const scheduled = element("p", undefined, "club-row-day");
+    scheduled.append(element("span", club.day), chinese(club.chineseDay));
+    if (club.pending) {
+      scheduled.append(element("small", "Awaiting confirmation"));
+    }
+    row.append(scheduled);
+  }
   const button = element("button", undefined, "save-button");
   button.type = "button";
   button.dataset.save = club.id;
   saveLabel(button, club);
-  row.append(body, button);
+  row.append(button);
   return row;
 }
 function matchesDay(club, day) {
   return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
+}
+
+const listedDays = new Set(schoolDirectory.map((club) => club.day));
+const weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+const dayLabels = weekdays
+  .filter((day) => listedDays.has(day))
+  .map((day) => [day, day.slice(0, 3)]);
+dayLabels.unshift(["", "All days"]);
+if (schoolDirectory.some((club) => club.pending)) {
+  dayLabels.push(["Unconfirmed", "Unconfirmed"]);
+}
+const dayButtons = new Map();
+for (const [day, label] of dayLabels) {
+  const button = element("button");
+  button.type = "button";
+  button.dataset.day = day;
+  if (day && day !== label) {
+    button.title = day;
+    button.append(
+      element("span", day, "weekday-full"),
+      element("span", label, "weekday-short"),
+    );
+  } else {
+    button.textContent = label;
+  }
+  button.addEventListener("click", () => {
+    selectedDay = day;
+    applyFilters();
+  });
+  weekFilter.append(button);
+  dayButtons.set(day, button);
 }
 
 document.querySelector("#directory-total").textContent = schoolDirectory.length;
@@ -183,9 +230,9 @@ function normalizeSearch(text) {
 
 function render(category = interest.value) {
   const pool = clubs.filter(inCollection);
-  activityDay.parentElement.hidden = !pool.some((club) => club.number);
-  if (activityDay.parentElement.hidden) activityDay.value = "";
-  const day = activityDay.value;
+  weekFilter.hidden = !pool.some((club) => club.number);
+  if (weekFilter.hidden) selectedDay = "";
+  const day = selectedDay;
   const categories = [...new Set(pool.map((club) => club.category))].sort();
   const available = new Set(
     pool.filter((club) => matchesDay(club, day)).map((club) => club.category),
@@ -203,16 +250,15 @@ function render(category = interest.value) {
   const byInterest = pool.filter(
     (club) => !selected || club.category === selected,
   );
-  for (const option of activityDay.options) {
-    option.disabled =
-      Boolean(option.value) &&
-      !byInterest.some((club) => matchesDay(club, option.value));
+  for (const [choice, button] of dayButtons) {
+    button.disabled =
+      Boolean(choice) && !byInterest.some((club) => matchesDay(club, choice));
+    button.setAttribute("aria-pressed", String(choice === day));
   }
   const showSubjects =
     collection === "school" &&
     categories.every((name) => subjectGroups.has(name));
   subjectIndex.hidden = !showSubjects;
-  directoryControls.classList.toggle("with-subjects", showSubjects);
   interest.parentElement.hidden = showSubjects || categories.length < 2;
   if (showSubjects) {
     for (const button of subjectIndex.children) {
@@ -286,8 +332,7 @@ function render(category = interest.value) {
   document.querySelector("#count").textContent =
     (batch.length < visible.length ? batch.length + " of " : "") +
     visible.length +
-    (visible.length === 1 ? " listing" : " listings") +
-    (selected || day || terms.length ? " matching your filters" : "");
+    (visible.length === 1 ? " listing" : " listings");
   document.querySelector("#empty").hidden = visible.length !== 0;
   const noSaved = collection === "saved" && !pool.length;
   document.querySelector("#empty-message").textContent = noSaved
@@ -309,11 +354,10 @@ function applyFilters() {
 function clearFilters() {
   search.value = "";
   interest.value = "";
-  activityDay.value = "";
+  selectedDay = "";
   applyFilters();
   search.focus();
 }
-activityDay.addEventListener("change", applyFilters);
 interest.addEventListener("change", applyFilters);
 search.addEventListener("input", applyFilters);
 document
@@ -511,9 +555,9 @@ dialog.addEventListener("click", async (event) => {
     chooseCollection("school");
     search.value = "";
     interest.value = "";
-    activityDay.value = day;
+    selectedDay = day;
     applyFilters();
-    activityDay.focus();
+    (dayButtons.get(day) || search).focus();
     return;
   }
   const save = event.target.closest("[data-dialog-save]");
