@@ -422,43 +422,60 @@ h2 {
   margin: 14px 0 0;
 }
 .club-dialog {
-  border: 1px solid var(--line);
-  padding: 0;
-  width: min(570px, calc(100% - 32px));
+  --profile-gutter: clamp(22px, 5vw, 38px);
+  width: min(680px, calc(100% - 32px));
   max-height: 90vh;
   max-height: 90dvh;
-  scroll-padding-top: 64px;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
   color: var(--ink);
   box-shadow: 0 22px 70px #071b3b4d;
+  overscroll-behavior: contain;
+  scroll-padding-block: 62px 12px;
 }
 .club-dialog::backdrop {
   background: #071b3bb3;
 }
 .dialog-top {
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 16px 8px 24px;
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px var(--profile-gutter);
+  border-bottom: 1px solid #ffffff39;
+  background: var(--navy);
+  color: var(--paper);
   font-size: 14px;
-  font-weight: 700;
-  color: var(--navy);
+  line-height: 1.25;
+}
+#profile-kind [lang="zh-CN"] {
+  display: inline-block;
+  margin-inline-start: 10px;
+  color: #dbe8fb;
 }
 .dialog-close {
-  border: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
   background: none;
-  font-size: 28px;
+  color: var(--paper);
+  font-size: 27px;
   line-height: 1;
-  color: var(--navy);
-  padding: 0 4px;
 }
-.club-dialog h2 {
-  font-size: 42px;
-  margin: 4px 0 10px;
+.dialog-close:hover {
+  background: #ffffff20;
+}
+.dialog-close:focus-visible {
+  outline-color: #b1cdf9;
+  outline-offset: -3px;
 }
 .dialog-description {
   font-size: 18px;
@@ -648,45 +665,31 @@ h2 {
   }
 }
 
-#club-dialog {
-  width: min(640px, calc(100% - 24px));
-  background: var(--paper);
-  border: 0;
-  border-top: 3px solid var(--blue);
-}
-#club-dialog .dialog-top {
-  padding: 4px clamp(18px, 5vw, 36px);
-  background: linear-gradient(110deg, var(--navy) 0 80%, var(--blue) 80%);
-  color: var(--paper);
-  font-size: 15px;
-  gap: 8px;
-}
-#club-dialog .dialog-close {
-  flex: none;
-  color: var(--paper);
-}
-#club-dialog .dialog-close:focus-visible {
-  outline-color: #b1cdf9;
-}
 #dialog-content {
-  padding: clamp(20px, 4vw, 36px);
+  padding: 22px var(--profile-gutter) 26px;
+}
+.profile-heading {
+  padding: 23px var(--profile-gutter) 25px;
+  background: linear-gradient(110deg, var(--navy) 0 68%, var(--blue) 68%);
+  color: var(--paper);
 }
 .profile-heading h2 {
-  font-size: clamp(32px, 4.5vw, 54px);
-  line-height: 1.09;
-  letter-spacing: -0.045em;
-  color: var(--navy);
+  max-width: 20ch;
   margin: 0;
+  color: inherit;
+  font-size: clamp(39px, 5.6vw, 64px);
+  letter-spacing: -0.025em;
+  line-height: 0.99;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.profile-names > span {
-  display: block;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 19px;
+#profile-subtitle {
+  margin: 9px 0 0;
+  color: #e0ecff;
+  font-size: 18px;
 }
 .profile-schedule {
-  margin: 15px 0 18px;
+  margin: 0;
 }
 .profile-schedule-header {
   display: flex;
@@ -750,34 +753,42 @@ h2 {
   color: #694116;
   font-size: 14px;
 }
+.profile-story {
+  margin-block-start: 18px;
+}
+.profile-story h3 {
+  margin: 0 0 3px;
+  color: var(--navy);
+}
 .profile-prose {
+  max-width: 68ch;
   margin: 0;
-  line-height: 1.65;
+  line-height: 1.58;
 }
 .profile-translation {
-  margin: 10px 0 22px;
+  margin-block-start: 4px;
 }
 .profile-translation summary {
-  color: var(--navy);
+  min-block-size: 44px;
+  padding-block: 10px;
+  color: var(--blue);
   cursor: pointer;
-  width: fit-content;
-  padding: 6px 0;
 }
 .profile-translation p {
+  margin: 0 0 8px;
   line-height: 1.8;
-  margin: 4px 0 0;
 }
 .profile-join {
-  margin: 18px 0;
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid #9bb9e0;
+  margin-block-start: 17px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--line);
 }
 .profile-join h3 {
   margin: 0 0 3px;
   color: var(--navy);
 }
 .profile-join p {
-  margin: 0 0 4px;
+  margin: 0 0 3px;
 }
 .profile-join a,
 .club-link-notice a {
@@ -803,6 +814,42 @@ h2 {
   margin-inline-start: auto;
   color: var(--muted);
   font-size: 14px;
+}
+@media (max-width: 650px) {
+  html:has(#club-dialog[open]) {
+    overflow: hidden;
+  }
+  .club-dialog {
+    --profile-gutter: 20px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    box-shadow: none;
+    scroll-padding-block-start: calc(60px + env(safe-area-inset-top));
+  }
+  .dialog-top {
+    padding-block-start: calc(3px + env(safe-area-inset-top));
+  }
+  .profile-heading {
+    padding-block: 17px 19px;
+  }
+  .profile-heading h2 {
+    font-size: clamp(37px, 11vw, 57px);
+  }
+  .profile-heading .profile-title-long {
+    font-size: clamp(31px, 8.3vw, 44px);
+  }
+  #profile-subtitle {
+    margin-block-start: 6px;
+    font-size: 16px;
+  }
+  #dialog-content {
+    padding-block: 13px calc(24px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 450px) {
   .profile-csv {
@@ -952,9 +999,6 @@ h2 {
   }
 }
 
-.profile-compact .profile-heading h2 {
-  font-size: clamp(29px, 4.1vw, 46px);
-}
 @media (max-width: 480px) and (max-height: 720px) {
   .hero-inner {
     padding-block: 14px;

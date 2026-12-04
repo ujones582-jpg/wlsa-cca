@@ -380,7 +380,7 @@ document.querySelector("#show-more").addEventListener("click", () => {
 function profileSchedule(club) {
   const schedule = element("section", undefined, "profile-schedule");
   const header = element("div", undefined, "profile-schedule-header");
-  const heading = element("h3", "Listed activity day");
+  const heading = element("h3", "Activity day");
   heading.id = "profile-schedule-title";
   schedule.setAttribute("aria-labelledby", heading.id);
 
@@ -421,16 +421,12 @@ function profileSchedule(club) {
   return schedule;
 }
 
-function directoryProfile(club, idea) {
-  const heading = element("header", undefined, "profile-heading");
-  const title = element("h2", club.name);
-  title.id = "dialog-title";
-  const names = element("div", undefined, "profile-names");
-  names.append(title);
-  if (club.chineseName !== club.name) names.append(chinese(club.chineseName));
-  heading.append(names);
-  dialogContent.replaceChildren(heading, profileSchedule(club));
+function renderDirectoryProfile(club, idea) {
+  dialogContent.append(profileSchedule(club));
   if (!club.description && !idea) return;
+
+  const story = element("div", undefined, "profile-story");
+  if (idea) story.append(element("h3", "Meeting idea"));
   const translation = element("details", undefined, "profile-translation");
   const summary = element("summary", idea ? "活动建议（中文）" : "中文简介");
   translation.lang = "zh-CN";
@@ -438,13 +434,11 @@ function directoryProfile(club, idea) {
     summary,
     element("p", idea ? idea.chinese : club.chineseDescription),
   );
-  if (idea) {
-    dialogContent.append(element("h3", "Suggested activity"));
-  }
-  dialogContent.append(
+  story.append(
     element("p", idea ? idea.english : club.description, "profile-prose"),
     translation,
   );
+  dialogContent.append(story);
 }
 
 function openClub(club) {
@@ -455,22 +449,24 @@ function openClub(club) {
     : club.source
       ? "Performing groups"
       : "Example idea";
-  if (club.number) section.append(" / ", chinese(club.chineseCategory));
-  document.title = club.name + " | WLSA Clubs";
-  dialog.classList.toggle(
-    "profile-compact",
-    Boolean(club.number && !club.description && !idea),
-  );
-  if (!club.number) {
-    const title = element("h2", club.name);
-    title.id = "dialog-title";
-    dialogContent.replaceChildren(
-      element("p", club.category, "club-row-category"),
-      title,
-    );
-  }
   if (club.number) {
-    directoryProfile(club, idea);
+    section.append(chinese(club.chineseCategory));
+  }
+  document.title = club.name + " | WLSA Clubs";
+  const title = dialog.querySelector("#dialog-title");
+  title.textContent = club.name;
+  title.classList.toggle("profile-title-long", club.name.length > 55);
+  const subtitle = dialog.querySelector("#profile-subtitle");
+  subtitle.replaceChildren();
+  if (club.number && club.chineseName !== club.name) {
+    subtitle.append(chinese(club.chineseName));
+  } else if (!club.number) {
+    subtitle.textContent = club.category;
+  }
+  subtitle.hidden = !subtitle.textContent;
+  dialogContent.replaceChildren();
+  if (club.number) {
+    renderDirectoryProfile(club, idea);
   } else if (club.source) {
     dialogContent.append(element("p", club.description, "dialog-description"));
     const source = element("a", "Read the school’s listing");
@@ -502,7 +498,7 @@ function openClub(club) {
     const joining = element("section", undefined, "profile-join");
     const nextStep = element(
       "p",
-      "Ask your form tutor or Student Life to confirm the meeting time, room and how to sign up.",
+      "Ask your form tutor or Student Life when and where the club meets and how to sign up.",
     );
     const info = element("a", "WLSA’s CCA page");
     info.href = "https://www.wlsash.org.cn/campus-life/cca";
