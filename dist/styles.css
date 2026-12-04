@@ -656,11 +656,13 @@ h2 {
 }
 #club-dialog .dialog-top {
   padding: 4px clamp(18px, 5vw, 36px);
-  background: var(--navy);
+  background: linear-gradient(110deg, var(--navy) 0 80%, var(--blue) 80%);
   color: var(--paper);
   font-size: 15px;
+  gap: 8px;
 }
 #club-dialog .dialog-close {
+  flex: none;
   color: var(--paper);
 }
 #club-dialog .dialog-close:focus-visible {
@@ -683,29 +685,70 @@ h2 {
   color: var(--muted);
   font-size: 19px;
 }
-.profile-day {
+.profile-schedule {
+  margin: 15px 0 18px;
+}
+.profile-schedule-header {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  margin: 17px 0;
-  background: var(--pale-blue);
-  border-block: 1px solid var(--line);
+  column-gap: 12px;
 }
-.profile-day dt {
-  font-size: 14px;
-  color: var(--muted);
-}
-.profile-day dd {
+.profile-schedule-header h3 {
   margin: 0;
-  font-weight: 600;
-  text-align: right;
+  color: var(--navy);
 }
-.profile-day small {
+.profile-schedule-browse {
+  min-height: 44px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.club-dialog .profile-week {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.profile-week li {
+  min-width: 0;
+  padding: 7px 6px 6px;
+  border-bottom: 2px solid var(--line);
+  background: var(--soft);
+  color: var(--muted);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.profile-week li [lang="zh-CN"] {
   display: block;
-  color: #805227;
-  font-weight: normal;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.profile-week [aria-current="true"] {
+  background: var(--blue);
+  border-color: var(--navy);
+  color: var(--paper);
+  font-weight: 650;
+}
+.profile-week [aria-current="true"].profile-day-pending {
+  background: #faf0dc;
+  border-bottom-style: dashed;
+  border-color: #946124;
+  color: #694116;
+}
+.profile-schedule-note {
+  margin: 6px 0 0;
+  color: #694116;
+  font-size: 14px;
 }
 .profile-prose {
   margin: 0;
@@ -750,30 +793,23 @@ h2 {
 .club-link-notice p {
   margin: 0 0 4px;
 }
-.profile-foot {
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
+.dialog-actions:has(.profile-csv) {
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  margin-top: 20px;
+  border-top: 1px solid var(--line);
   padding-top: 12px;
+  margin-top: 16px;
 }
-.profile-foot button,
-.profile-foot a {
-  font-size: 14px;
-  color: var(--navy);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.profile-foot button {
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-}
-.profile-foot a {
+.profile-csv {
+  margin-inline-start: auto;
   color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 450px) {
+  .profile-csv {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    padding-block: 6px;
+  }
 }
 #club-dialog .copy-status:empty {
   min-height: 0;
@@ -919,36 +955,6 @@ h2 {
 .profile-compact .profile-heading h2 {
   font-size: clamp(29px, 4.1vw, 46px);
 }
-.profile-compact .profile-day {
-  display: block;
-  border: 0;
-  padding: 0;
-  margin: 8px 0 0;
-  background: none;
-}
-.profile-compact .profile-day dt {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.profile-compact .profile-day dd {
-  text-align: start;
-  font-size: 15px;
-}
-.profile-compact .dialog-actions {
-  border-top: 1px solid var(--line);
-  padding-top: 13px;
-  margin-top: 17px;
-}
-.profile-compact .profile-foot {
-  margin-top: 8px;
-  border: 0;
-  padding-top: 0;
-}
-
 @media (max-width: 480px) and (max-height: 720px) {
   .hero-inner {
     padding-block: 14px;

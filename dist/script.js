@@ -159,7 +159,9 @@ function matchesDay(club, day) {
   return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
 }
 
-const listedDays = new Set(schoolDirectory.map((club) => club.day));
+const listedDays = new Map(
+  schoolDirectory.map((club) => [club.day, club.chineseDay]),
+);
 const weekdays = [
   "Monday",
   "Tuesday",
@@ -169,9 +171,8 @@ const weekdays = [
   "Saturday",
   "Sunday",
 ];
-const dayLabels = weekdays
-  .filter((day) => listedDays.has(day))
-  .map((day) => [day, day.slice(0, 3)]);
+const listedWeekdays = weekdays.filter((day) => listedDays.has(day));
+const dayLabels = listedWeekdays.map((day) => [day, day.slice(0, 3)]);
 dayLabels.unshift(["", "All days"]);
 if (schoolDirectory.some((club) => club.pending)) {
   dayLabels.push(["Unconfirmed", "Unconfirmed"]);
@@ -376,6 +377,50 @@ document.querySelector("#show-more").addEventListener("click", () => {
   cards.children[firstNew]?.querySelector("a").focus();
 });
 
+function profileSchedule(club) {
+  const schedule = element("section", undefined, "profile-schedule");
+  const header = element("div", undefined, "profile-schedule-header");
+  const heading = element("h3", "Listed activity day");
+  heading.id = "profile-schedule-title";
+  schedule.setAttribute("aria-labelledby", heading.id);
+
+  const browse = element(
+    "button",
+    "Browse " + club.day + " clubs",
+    "profile-schedule-browse",
+  );
+  browse.type = "button";
+  browse.dataset.browseDay = club.day;
+  header.append(heading, browse);
+
+  const week = element("ol", undefined, "profile-week");
+  week.setAttribute("role", "list");
+  for (const day of listedWeekdays) {
+    const cell = element("li");
+    if (day === club.day) {
+      cell.setAttribute("aria-current", "true");
+      cell.classList.toggle("profile-day-pending", club.pending);
+    }
+    cell.append(
+      element("span", day, "weekday-full"),
+      element("span", day.slice(0, 3), "weekday-short"),
+      chinese(listedDays.get(day)),
+    );
+    week.append(cell);
+  }
+  schedule.append(header, week);
+  if (club.pending) {
+    schedule.append(
+      element(
+        "p",
+        club.day + " is awaiting confirmation.",
+        "profile-schedule-note",
+      ),
+    );
+  }
+  return schedule;
+}
+
 function directoryProfile(club, idea) {
   const heading = element("header", undefined, "profile-heading");
   const title = element("h2", club.name);
@@ -384,17 +429,8 @@ function directoryProfile(club, idea) {
   names.append(title);
   if (club.chineseName !== club.name) names.append(chinese(club.chineseName));
   heading.append(names);
-  const day = element("dl", undefined, "profile-day");
-  const value = element("dd", club.day + " · ");
-  value.append(chinese(club.chineseDay));
-  if (club.pending) value.append(element("small", "Awaiting confirmation"));
-  day.append(element("dt", "Listed activity day"), value);
-  dialogContent.replaceChildren(heading);
-  if (!club.description && !idea) {
-    names.append(day);
-    return;
-  }
-  dialogContent.append(day);
+  dialogContent.replaceChildren(heading, profileSchedule(club));
+  if (!club.description && !idea) return;
   const translation = element("details", undefined, "profile-translation");
   const summary = element("summary", idea ? "活动建议（中文）" : "中文简介");
   translation.lang = "zh-CN";
@@ -482,18 +518,13 @@ function openClub(club) {
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
   actions.append(save, copy);
-  dialogContent.append(actions, status);
   if (club.number) {
-    const foot = element("footer", undefined, "profile-foot");
-    const browse = element("button", "Browse " + club.day + " clubs");
-    browse.type = "button";
-    browse.dataset.browseDay = club.day;
-    const source = element("a", "Source directory (CSV)");
+    const source = element("a", "Source directory (CSV)", "profile-csv");
     source.href = club.source;
     source.download = "";
-    foot.append(browse, source);
-    dialogContent.append(foot);
+    actions.append(source);
   }
+  dialogContent.append(actions, status);
   dialog.scrollTop = 0;
   dialog.dataset.clubId = club.id;
   dialog.returnValue = "";
