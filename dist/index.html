@@ -19,7 +19,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="header" id="top">
       <a class="brand" href="#top" aria-label="WLSA Clubs home"
-        ><strong>WLSA</strong><span>Clubs</span></a
+        ><strong>WLSA</strong> <span>Clubs</span></a
       >
       <p class="school-name">WLSA Shanghai Academy</p>
     </header>
@@ -50,7 +50,45 @@
               >CSV format</a
             >.
           </p>
+          <div
+            class="club-link-notice"
+            id="club-link-notice"
+            tabindex="-1"
+            hidden
+          >
+            <p>
+              <strong>Club link unavailable.</strong> Search by club name or
+              browse the school listings.
+            </p>
+            <a href="#explore">Browse school listings</a>
+          </div>
           <div id="directory-controls" hidden>
+            <div class="toolbar">
+              <label class="search"
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Club name / 社团名"
+                  aria-label="Search this collection"
+              /></label>
+              <label class="interest" hidden
+                >Interest
+                <select id="interest">
+                  <option value="">All interests</option>
+                </select></label
+              >
+              <label class="interest" hidden
+                ><span class="activity-day-label">Activity day</span>
+                <select id="activity-day">
+                  <option value="">All days</option>
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Unconfirmed</option>
+                </select>
+              </label>
+            </div>
             <div
               class="collections"
               role="group"
@@ -84,32 +122,6 @@
               aria-label="Filter clubs by subject"
               hidden
             ></div>
-            <div class="toolbar">
-              <label class="search"
-                ><input
-                  id="search"
-                  type="search"
-                  placeholder="Club name / 社团名"
-                  aria-label="Search this collection"
-              /></label>
-              <label class="interest" hidden
-                >Interest
-                <select id="interest">
-                  <option value="">All interests</option>
-                </select></label
-              >
-              <label class="interest" hidden
-                ><span class="activity-day-label">Activity day</span>
-                <select id="activity-day">
-                  <option value="">All days</option>
-                  <option>Monday</option>
-                  <option>Tuesday</option>
-                  <option>Wednesday</option>
-                  <option>Thursday</option>
-                  <option>Unconfirmed</option>
-                </select>
-              </label>
-            </div>
             <div class="result-summary">
               <p class="result-count" id="count" role="status"></p>
               <button id="clear-filters" type="button" hidden>

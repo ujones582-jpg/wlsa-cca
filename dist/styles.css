@@ -252,7 +252,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin: 8px 0 0;
+  margin: 8px 0 4px;
 }
 .search {
   flex: 1;
@@ -655,6 +655,32 @@ h2 {
   line-height: 1.8;
   margin: 4px 0 0;
 }
+.profile-join {
+  margin: 18px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid #9bb9e0;
+}
+.profile-join h3 {
+  margin: 0 0 3px;
+  color: var(--navy);
+}
+.profile-join p {
+  margin: 0 0 4px;
+}
+.profile-join a,
+.club-link-notice a {
+  color: var(--blue);
+}
+.club-link-notice {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--blue);
+  background: var(--pale-blue);
+  scroll-margin-top: 12px;
+}
+.club-link-notice p {
+  margin: 0 0 4px;
+}
 .profile-foot {
   border-top: 1px solid var(--line);
   display: flex;
@@ -689,7 +715,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  margin: 10px 0 7px;
+  margin: 10px 0 2px;
 }
 #subject-index button {
   display: grid;
@@ -739,19 +765,19 @@ h2 {
   #subject-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #subject-index:not([hidden]) + .toolbar {
+  .with-subjects .toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
   }
-  #subject-index:not([hidden]) + .toolbar .search {
+  .with-subjects .toolbar .search {
     grid-column: auto;
   }
 }
 @media (max-width: 650px) {
-  #subject-index:not([hidden]) + .toolbar .interest {
+  .with-subjects .toolbar .interest {
     gap: 0;
   }
-  #subject-index:not([hidden]) + .toolbar .activity-day-label {
+  .with-subjects .toolbar .activity-day-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -838,4 +864,22 @@ h2 {
   margin-top: 8px;
   border: 0;
   padding-top: 0;
+}
+
+@media (max-width: 480px) and (max-height: 720px) {
+  .hero-inner {
+    padding-block: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 11.9vw, 49px);
+  }
+  .hero-description {
+    display: none;
+  }
+  .hero-link {
+    margin-top: 10px;
+  }
+  .explore {
+    padding-top: 16px;
+  }
 }

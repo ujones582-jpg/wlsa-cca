@@ -6,6 +6,8 @@ const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
 const directoryTitle = document.title;
 const dialogContent = document.querySelector("#dialog-content");
+const directoryControls = document.querySelector("#directory-controls");
+const clubLinkNotice = document.querySelector("#club-link-notice");
 const collectionButtons = document.querySelectorAll("[data-collection]");
 const storageKey = "wlsa-cca-saved-clubs";
 const byId = new Map(clubs.map((club) => [club.id, club]));
@@ -170,6 +172,15 @@ for (const [category, translation] of subjectGroups) {
   subjectIndex.append(button);
 }
 
+function normalizeSearch(text) {
+  return text
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[\p{Pd}'’]/gu, "")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .trim();
+}
+
 function render(category = interest.value) {
   const pool = clubs.filter(inCollection);
   activityDay.parentElement.hidden = !pool.some((club) => club.number);
@@ -201,6 +212,7 @@ function render(category = interest.value) {
     collection === "school" &&
     categories.every((name) => subjectGroups.has(name));
   subjectIndex.hidden = !showSubjects;
+  directoryControls.classList.toggle("with-subjects", showSubjects);
   interest.parentElement.hidden = showSubjects || categories.length < 2;
   if (showSubjects) {
     for (const button of subjectIndex.children) {
@@ -211,28 +223,26 @@ function render(category = interest.value) {
       );
     }
   }
-  const terms = search.value
-    .trim()
-    .toLocaleLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const phrase = normalizeSearch(search.value);
+  const terms = phrase.split(" ").filter(Boolean);
   const matching = pool.filter((club) => {
-    const words = [
-      club.name,
-      club.description,
-      club.category,
-      club.keywords,
-      club.chineseName,
-      club.chineseDescription,
-      club.chineseCategory,
-      club.chineseDay,
-      club.day,
-      ...(club.activities || []),
-      club.goodFor,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase();
+    const words = normalizeSearch(
+      [
+        club.name,
+        club.description,
+        club.category,
+        club.keywords,
+        club.chineseName,
+        club.chineseDescription,
+        club.chineseCategory,
+        club.chineseDay,
+        club.day,
+        ...(club.activities || []),
+        club.goodFor,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
     return matchesDay(club, day) && terms.every((term) => words.includes(term));
   });
   if (showSubjects) {
@@ -249,12 +259,13 @@ function render(category = interest.value) {
     (club) => !selected || club.category === selected,
   );
   if (terms.length) {
-    const phrase = terms.join(" ");
     const rank = (club) => {
-      const name = club.name.toLocaleLowerCase();
-      if (name === phrase) return 0;
-      if (name.includes(phrase)) return 1;
-      if (club.description.toLocaleLowerCase().includes(phrase)) return 2;
+      const names = [club.name, club.chineseName]
+        .filter(Boolean)
+        .map(normalizeSearch);
+      if (names.includes(phrase)) return 0;
+      if (names.some((name) => name.includes(phrase))) return 1;
+      if (normalizeSearch(club.description).includes(phrase)) return 2;
       return 3;
     };
     visible.sort((a, b) => rank(a) - rank(b));
@@ -407,6 +418,17 @@ function openClub(club) {
       element("p", club.goodFor),
     );
   }
+  if (club.number) {
+    const joining = element("section", undefined, "profile-join");
+    const nextStep = element(
+      "p",
+      "Ask your form tutor or Student Life to confirm the meeting time, room and how to sign up.",
+    );
+    const info = element("a", "WLSA’s CCA page");
+    info.href = "https://www.wlsash.org.cn/campus-life/cca";
+    joining.append(element("h3", "How to join"), nextStep, info);
+    dialogContent.append(joining);
+  }
   const actions = element("div", undefined, "dialog-actions");
   const save = element("button", undefined, "dialog-save");
   save.dataset.dialogSave = club.id;
@@ -434,14 +456,26 @@ function openClub(club) {
   if (!dialog.open) dialog.showModal();
 }
 function syncProfileFromUrl() {
-  const club =
-    location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
+  const isClubLink = location.hash.startsWith("#club/");
+  const club = isClubLink && byId.get(location.hash.slice(6));
+  const unavailable = isClubLink && !club;
+  const shouldFocusNotice = unavailable && clubLinkNotice.hidden;
+  clubLinkNotice.hidden = !unavailable;
   if (!club) {
-    if (dialog.open) dialog.close();
+    if (dialog.open) dialog.close(unavailable ? "unavailable" : "");
+    if (shouldFocusNotice) clubLinkNotice.focus();
   } else if (!dialog.open || dialog.dataset.clubId !== club.id) {
     openClub(club);
   }
 }
+clubLinkNotice.querySelector("a").addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.replaceState(null, "", "#explore");
+  syncProfileFromUrl();
+  chooseCollection("school");
+  clearFilters();
+});
 cards.addEventListener("click", async (event) => {
   const link = event.target.closest("[data-open]");
   const save = event.target.closest("[data-save]");
@@ -504,8 +538,8 @@ dialog.addEventListener("click", async (event) => {
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
   document.title = directoryTitle;
-  if (dialog.returnValue === "browse") return;
-  if (location.hash.startsWith("#club/")) {
+  if (["browse", "unavailable"].includes(dialog.returnValue)) return;
+  if (location.hash === "#club/" + dialog.dataset.clubId) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
     else {
       const club = byId.get(dialog.dataset.clubId);
@@ -554,6 +588,6 @@ if (initialClub) {
     render();
   }
 }
-document.querySelector("#directory-controls").hidden = false;
+directoryControls.hidden = false;
 document.querySelector("#directory-fallback").hidden = true;
 syncProfileFromUrl();
