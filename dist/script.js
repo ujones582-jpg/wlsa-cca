@@ -8,6 +8,7 @@ const dialogContent = document.querySelector("#dialog-content");
 const directoryControls = document.querySelector("#directory-controls");
 const clubLinkNotice = document.querySelector("#club-link-notice");
 const collectionButtons = document.querySelectorAll("[data-collection]");
+const emptyAction = document.querySelector("#empty-action");
 const storageKey = "wlsa-cca-saved-clubs";
 const byId = new Map(clubs.map((club) => [club.id, club]));
 let collection = "school";
@@ -307,28 +308,31 @@ function render(category = interest.value) {
   }
   const phrase = normalizeSearch(search.value);
   const terms = phrase.split(" ").filter(Boolean);
-  const matching = pool.filter((club) => {
-    const words = normalizeSearch(
-      [
-        club.name,
-        club.description,
-        club.category,
-        club.keywords,
-        club.chineseName,
-        club.chineseDescription,
-        club.chineseCategory || otherCategories[club.category],
-        ...(club.chineseActivities || []),
-        club.chineseGoodFor,
-        club.chineseDay,
-        club.day,
-        ...(club.activities || []),
-        club.goodFor,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-    return matchesDay(club, day) && terms.every((term) => words.includes(term));
-  });
+  const queryMatches = terms.length
+    ? pool.filter((club) => {
+        const words = normalizeSearch(
+          [
+            club.name,
+            club.description,
+            club.category,
+            club.keywords,
+            club.chineseName,
+            club.chineseDescription,
+            club.chineseCategory || otherCategories[club.category],
+            ...(club.chineseActivities || []),
+            club.chineseGoodFor,
+            club.chineseDay,
+            club.day,
+            ...(club.activities || []),
+            club.goodFor,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        );
+        return terms.every((term) => words.includes(term));
+      })
+    : pool;
+  const matching = queryMatches.filter((club) => matchesDay(club, day));
   if (showSubjects) {
     const counts = new Map();
     for (const club of matching) {
@@ -383,14 +387,7 @@ function render(category = interest.value) {
       (total === 1 ? " listing" : " listings"),
     (partial ? "已显示 " + batch.length + " 条，" : "") + "共 " + total + " 条",
   );
-  document.querySelector("#empty").hidden = visible.length !== 0;
-  const noSaved = collection === "saved" && !pool.length;
-  document.querySelector("#empty-message").textContent = noSaved
-    ? tr("Save a listing to keep it here.", "收藏的社团会显示在这里。")
-    : tr("No listings match this search.", "没有符合条件的社团。");
-  document.querySelector("#empty-action").textContent = noSaved
-    ? label("schoolListings")
-    : label("clear");
+  renderEmptyState(total, pool.length, queryMatches.length, terms.length > 0);
   document.querySelector("#saved-status").textContent = memoryOnly
     ? tr(
         "Your shortlist will last for this visit only.",
@@ -398,6 +395,38 @@ function render(category = interest.value) {
       )
     : "";
 }
+function renderEmptyState(total, poolSize, queryMatchCount, hasQuery) {
+  document.querySelector("#empty").hidden = total > 0;
+  if (total > 0) return;
+
+  let message = tr(
+    "No listings match these filters.",
+    "没有符合筛选条件的社团。",
+  );
+  let action = label("clear");
+  let next = "reset";
+  if (collection === "saved" && !poolSize) {
+    message = tr("Save a listing to keep it here.", "收藏的社团会显示在这里。");
+    action = label("schoolListings");
+    next = "browse";
+  } else if (queryMatchCount) {
+    message = tr(
+      "There are matches outside your current filters.",
+      "放宽筛选条件后可以找到匹配的社团。",
+    );
+    action = tr("Show all matches", "显示全部匹配结果");
+    next = "widen";
+  } else if (hasQuery) {
+    message = tr("No club matches that search.", "没有找到匹配的社团。");
+    action = tr("Edit search", "修改搜索词");
+    next = "edit";
+  }
+
+  document.querySelector("#empty-message").textContent = message;
+  emptyAction.textContent = action;
+  emptyAction.dataset.action = next;
+}
+
 collectionButtons.forEach((button) =>
   button.addEventListener("click", () =>
     chooseCollection(button.dataset.collection),
@@ -407,11 +436,14 @@ function applyFilters() {
   shown = batchSize;
   render();
 }
-function clearFilters() {
-  search.value = "";
+function resetDayAndInterest() {
   interest.value = "";
   selectedDay = "";
   applyFilters();
+}
+function clearFilters() {
+  search.value = "";
+  resetDayAndInterest();
   search.focus();
 }
 interest.addEventListener("change", applyFilters);
@@ -419,11 +451,23 @@ search.addEventListener("input", applyFilters);
 document
   .querySelector("#clear-filters")
   .addEventListener("click", clearFilters);
-document.querySelector("#empty-action").addEventListener("click", () => {
-  if (collection === "saved" && !saved.size) {
-    chooseCollection("school");
-    search.focus();
-  } else clearFilters();
+emptyAction.addEventListener("click", () => {
+  switch (emptyAction.dataset.action) {
+    case "browse":
+      chooseCollection("school");
+      search.focus();
+      break;
+    case "widen":
+      resetDayAndInterest();
+      (cards.querySelector("[data-open]") || search).focus();
+      break;
+    case "edit":
+      search.focus();
+      search.select();
+      break;
+    default:
+      clearFilters();
+  }
 });
 document.querySelector("#show-more").addEventListener("click", () => {
   const firstNew = cards.children.length;
