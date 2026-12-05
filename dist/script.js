@@ -246,7 +246,7 @@ for (const category of subjectGroups.keys()) {
 function localizeFilters() {
   for (const [day, button] of dayButtons) {
     showDay(button, day);
-    button.setAttribute("aria-label", dayName(day));
+    button.title = language === "en" && listedDays.has(day) ? day : "";
   }
   for (const button of subjectIndex.children) {
     button.querySelector(".subject-label").textContent = categoryName(
