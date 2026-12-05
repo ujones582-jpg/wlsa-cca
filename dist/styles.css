@@ -932,19 +932,34 @@ html[lang="zh-CN"] .hero-description {
     display: inline;
   }
   .club-row-scheduled {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template:
+      "name name save" auto
+      "day subject save" auto / max-content minmax(0, 1fr) auto;
     row-gap: 4px;
+    column-gap: 10px;
+    padding-block: 12px;
+  }
+  .club-row-scheduled .club-row-content {
+    display: contents;
+  }
+  .club-row-scheduled h3 {
+    grid-area: name;
+  }
+  .club-row-scheduled .club-row-meta {
+    grid-area: subject;
+    align-self: start;
+    margin: 0;
+    line-height: 1.35;
   }
   .club-row-scheduled .save-button {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-area: save;
   }
   .club-row-day {
-    grid-column: 1;
+    grid-area: day;
+    align-self: start;
+    max-inline-size: 10em;
     font-size: 14px;
-  }
-  .club-row-day small {
-    flex-basis: auto;
+    line-height: 1.35;
   }
   .header-tools {
     gap: 7px;
