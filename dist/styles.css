@@ -119,6 +119,40 @@ h2 {
   border-left: 1px solid var(--navy);
   padding-left: 10px;
 }
+.header-tools,
+.dialog-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dialog-tools {
+  flex: none;
+  gap: 5px;
+}
+.language-switch {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid #a7bdd8;
+  background: transparent;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 650;
+}
+.language-switch:hover {
+  background: var(--pale-blue);
+}
+.dialog-tools .language-switch {
+  border-color: #7998c4;
+  color: #ebf3ff;
+}
+.dialog-tools .language-switch:hover {
+  background: #ffffff20;
+}
+.dialog-tools .language-switch:focus-visible {
+  outline-color: #b1cdf9;
+  outline-offset: -3px;
+}
 .school-name {
   margin: 0;
   text-align: end;
@@ -160,12 +194,10 @@ h2 {
 .hero h1 span {
   display: block;
 }
-.hero-zh {
-  margin: 14px 0 0;
-  color: #d8e7ff;
-  font-size: clamp(20px, 2vw, 30px);
-  font-weight: 650;
-  letter-spacing: 0.085em;
+html[lang="zh-CN"] .hero h1 {
+  font-family: var(--text);
+  font-size: clamp(39px, 8vw, 105px);
+  line-height: 1.08;
 }
 .hero-description {
   max-width: 29ch;
@@ -173,6 +205,10 @@ h2 {
   color: #ebf3ff;
   font-size: clamp(17px, 1.48vw, 22px);
   line-height: 1.4;
+}
+html[lang="zh-CN"] .hero-description {
+  max-width: 20em;
+  text-wrap: balance;
 }
 .hero-link {
   display: inline-flex;
@@ -229,13 +265,6 @@ h2 {
   margin: 0 0 5px;
   font-size: clamp(39px, 4.2vw, 58px);
   color: var(--navy);
-}
-.directory-heading span {
-  display: inline-block;
-  margin-inline-start: 0.4em;
-  color: var(--accent);
-  font: 600 clamp(15px, 1.5vw, 20px) / 1.3 var(--text);
-  letter-spacing: 0.04em;
 }
 .collections {
   display: flex;
@@ -347,10 +376,6 @@ h2 {
   font-weight: 650;
   margin: 0;
 }
-.club-row-day [lang="zh-CN"] {
-  color: var(--muted);
-  font-size: 13px;
-}
 .club-row-day small {
   flex-basis: 100%;
   color: #805227;
@@ -451,11 +476,6 @@ h2 {
   color: var(--paper);
   font-size: 14px;
   line-height: 1.25;
-}
-#profile-kind [lang="zh-CN"] {
-  display: inline-block;
-  margin-inline-start: 10px;
-  color: #dbe8fb;
 }
 .dialog-close {
   flex: none;
@@ -560,6 +580,7 @@ h2 {
   }
   .header {
     height: 60px;
+    gap: 10px;
     padding-inline: 18px;
   }
   .explore {
@@ -731,11 +752,6 @@ h2 {
   font-size: 15px;
   line-height: 1.25;
 }
-.profile-week li [lang="zh-CN"] {
-  display: block;
-  margin-top: 3px;
-  font-size: 13px;
-}
 .profile-week [aria-current="true"] {
   background: var(--blue);
   border-color: var(--navy);
@@ -764,19 +780,6 @@ h2 {
   max-width: 68ch;
   margin: 0;
   line-height: 1.58;
-}
-.profile-translation {
-  margin-block-start: 4px;
-}
-.profile-translation summary {
-  min-block-size: 44px;
-  padding-block: 10px;
-  color: var(--blue);
-  cursor: pointer;
-}
-.profile-translation p {
-  margin: 0 0 8px;
-  line-height: 1.8;
 }
 .profile-join {
   margin-block-start: 17px;
@@ -818,6 +821,9 @@ h2 {
 @media (max-width: 650px) {
   html:has(#club-dialog[open]) {
     overflow: hidden;
+  }
+  .dialog-tools {
+    margin-inline-end: -6px;
   }
   .club-dialog {
     --profile-gutter: 20px;
@@ -888,8 +894,7 @@ h2 {
   background: #174798;
   color: var(--paper);
 }
-#subject-index button[aria-pressed="true"] .subject-count,
-#subject-index button[aria-pressed="true"] [lang="zh-CN"] {
+#subject-index button[aria-pressed="true"] .subject-count {
   color: var(--paper);
 }
 #subject-index button:hover:enabled:not([aria-pressed="true"]) {
@@ -900,13 +905,6 @@ h2 {
   background: #f3f7fd;
   color: var(--muted);
   cursor: default;
-}
-.subject-label [lang="zh-CN"] {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
 }
 .subject-count {
   color: var(--accent);
@@ -951,6 +949,9 @@ h2 {
   .club-row-day small {
     flex-basis: auto;
   }
+  .header-tools {
+    gap: 7px;
+  }
   .school-name {
     max-width: 126px;
     font-size: 13px;
@@ -966,9 +967,6 @@ h2 {
   }
   .hero h1 {
     font-size: clamp(42px, 12.8vw, 77px);
-  }
-  .hero-zh {
-    margin-top: 10px;
   }
   .hero-description {
     max-width: 20ch;
@@ -1026,9 +1024,6 @@ h2 {
 @media (max-width: 360px) {
   .index-heading .directory-heading {
     font-size: 34px;
-  }
-  .directory-heading span {
-    font-size: 14px;
   }
   .week-filter button {
     font-size: 13px;

@@ -3,6 +3,8 @@ const clubs = [
   ...schoolDirectory,
   {
     id: "jazz-band",
+    chineseName: "爵士乐团",
+    chineseDescription: "爵士合奏团。",
     name: "Jazz Band",
     category: "Arts",
     description: "Jazz ensemble",
@@ -13,6 +15,8 @@ const clubs = [
   },
   {
     id: "drama-troupe",
+    chineseName: "戏剧团",
+    chineseDescription: "戏剧表演团体。",
     name: "Drama Troupe",
     category: "Arts",
     description: "Theatre ensemble",
@@ -23,6 +27,8 @@ const clubs = [
   },
   {
     id: "chinese-folk-orchestra",
+    chineseName: "民族乐团",
+    chineseDescription: "演奏中国传统音乐。",
     name: "Chinese Folk Orchestra",
     category: "Arts",
     description: "Traditional Chinese music",
@@ -33,6 +39,8 @@ const clubs = [
   },
   {
     id: "symphony-orchestra",
+    chineseName: "交响乐团",
+    chineseDescription: "演奏管弦乐。",
     name: "Symphony Orchestra",
     category: "Arts",
     description: "Orchestral music",
@@ -43,6 +51,14 @@ const clubs = [
   },
   {
     id: "science-explorers",
+    chineseName: "科学探索社",
+    chineseDescription: "做一次纸桥承重实验，比较哪种折法能承受更多重量。",
+    chineseActivities: [
+      "给每组同样大小的一张纸",
+      "在纸桥上逐枚加硬币，直到桥面弯曲",
+      "画出一个改进方案，再测试一次",
+    ],
+    chineseGoodFor: "第一次活动准备纸、硬币和两摞书就够了。",
     name: "Science Explorers",
     category: "STEM",
     description:
@@ -56,6 +72,14 @@ const clubs = [
   },
   {
     id: "creative-studio",
+    chineseName: "创意工作室",
+    chineseDescription: "选一个校园角落，把观察到的细节做成一页小刊。",
+    chineseActivities: [
+      "画下或拍下三个细节",
+      "把一张纸折成小册子",
+      "交换小册子，聊聊其中一页",
+    ],
+    chineseGoodFor: "用手机相机或一支铅笔就能参加。",
     name: "Creative Studio",
     category: "Arts",
     description:
@@ -69,6 +93,14 @@ const clubs = [
   },
   {
     id: "community-action",
+    chineseName: "社区行动社",
+    chineseDescription: "策划一次教材交换，让同学把用不到的书转给需要的人。",
+    chineseActivities: [
+      "问问同学需要哪些书",
+      "为交换桌设计一套分类方式",
+      "先在一个班试办一次",
+    ],
+    chineseGoodFor: "先由几个人试办，再和学校商量是否扩大。",
     name: "Community Action",
     category: "Service",
     description:
@@ -83,6 +115,15 @@ const clubs = [
   },
   {
     id: "debate-dialogue",
+    chineseName: "辩论与对话社",
+    chineseDescription:
+      "选一个校园问题，先试着为正反双方辩论，再决定自己的立场。",
+    chineseActivities: [
+      "选一个问题，比如作业是否需要设定截止时间",
+      "给双方各一分钟陈述理由",
+      "交换立场，试着提出对方的论点",
+    ],
+    chineseGoodFor: "第一次可以两人一组，一人发言，一人计时。",
     name: "Debate & Dialogue",
     category: "Ideas",
     description:
@@ -97,6 +138,14 @@ const clubs = [
   },
   {
     id: "coding-circle",
+    chineseName: "编程社",
+    chineseDescription: "做一个午餐推荐器，按下按钮就推荐一道菜。",
+    chineseActivities: [
+      "一起选五道菜加入列表",
+      "写一个按钮，从列表里随机选一道",
+      "交换屏幕，试用同学做的版本",
+    ],
+    chineseGoodFor: "可以一人画界面，另一人写代码。",
     name: "Coding Circle",
     category: "STEM",
     description:
@@ -111,6 +160,14 @@ const clubs = [
   },
   {
     id: "music-collective",
+    chineseName: "音乐创作社",
+    chineseDescription: "选一段短旋律，用大家带来的乐器试着编排。",
+    chineseActivities: [
+      "先弹奏或哼唱一次旋律",
+      "找一个大家都能跟上的节奏",
+      "换一种乐器领奏，再试一次",
+    ],
+    chineseGoodFor: "唱歌或打拍子也能参与。",
     name: "Music Collective",
     category: "Arts",
     description:

@@ -4,7 +4,6 @@ const search = document.querySelector("#search");
 const weekFilter = document.querySelector("#week-filter");
 const interest = document.querySelector("#interest");
 const dialog = document.querySelector("#club-dialog");
-const directoryTitle = document.title;
 const dialogContent = document.querySelector("#dialog-content");
 const directoryControls = document.querySelector("#directory-controls");
 const clubLinkNotice = document.querySelector("#club-link-notice");
@@ -32,6 +31,14 @@ function element(tag, text, className) {
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+function clubName(club) {
+  return tr(club.name, club.chineseName || club.name);
+}
+
+function clubDescription(club) {
+  return tr(club.description, club.chineseDescription || club.description);
 }
 
 function inCollection(club) {
@@ -66,10 +73,13 @@ function chooseCollection(next) {
 
 function saveLabel(button, club) {
   const active = saved.has(club.id);
-  button.textContent = active ? "Saved" : "Save";
+  const name = clubName(club);
+  button.textContent = active ? label("saved") : tr("Save", "收藏");
   button.setAttribute(
     "aria-label",
-    active ? "Remove " + club.name + " from saved" : "Save " + club.name,
+    active
+      ? tr("Remove " + name + " from saved", "取消收藏 " + name)
+      : tr("Save " + name, "收藏 " + name),
   );
   button.setAttribute("aria-pressed", String(active));
 }
@@ -99,21 +109,13 @@ async function saveClub(club, shouldSave) {
     update();
   }
   render();
-  document.querySelector("#saved-status").textContent = memoryOnly
-    ? "Your shortlist will last for this visit only."
-    : "";
+
   if (dialog.open)
     saveLabel(
       dialog.querySelector("[data-dialog-save]"),
       byId.get(dialog.dataset.clubId),
     );
 }
-function chinese(text) {
-  const part = element("span", text);
-  part.lang = "zh-CN";
-  return part;
-}
-
 function listingRow(club, showKind) {
   const row = element(
     "article",
@@ -122,29 +124,28 @@ function listingRow(club, showKind) {
   );
   const body = element("div", undefined, "club-row-content");
   const title = element("h3");
-  const link = element("a", club.name);
+  const link = element("a", clubName(club));
   link.href = "#club/" + club.id;
   link.dataset.open = club.id;
   title.append(link);
   body.append(title);
   const details = element("p", undefined, "club-row-meta");
-  if (club.number && club.chineseName !== club.name) {
-    details.append(chinese(club.chineseName));
-  }
-  if (!club.number) details.append(element("span", club.description));
+  if (!club.number) details.append(element("span", clubDescription(club)));
   if (showKind) {
-    const label =
-      collection === "saved" && !club.source ? "Example idea" : club.category;
+    const kind =
+      collection === "saved" && !club.source
+        ? tr("Example idea", "示例创意")
+        : categoryName(club.category);
     if (details.childNodes.length) details.append(" / ");
-    details.append(element("span", label, "club-row-category"));
+    details.append(element("span", kind, "club-row-category"));
   }
   if (details.childNodes.length) body.append(details);
   row.append(body);
   if (club.number) {
     const scheduled = element("p", undefined, "club-row-day");
-    scheduled.append(element("span", club.day), chinese(club.chineseDay));
+    scheduled.append(element("span", dayName(club.day)));
     if (club.pending) {
-      scheduled.append(element("small", "Awaiting confirmation"));
+      scheduled.append(element("small", tr("Awaiting confirmation", "待确认")));
     }
     row.append(scheduled);
   }
@@ -172,25 +173,33 @@ const weekdays = [
   "Sunday",
 ];
 const listedWeekdays = weekdays.filter((day) => listedDays.has(day));
-const dayLabels = listedWeekdays.map((day) => [day, day.slice(0, 3)]);
-dayLabels.unshift(["", "All days"]);
+const dayChoices = ["", ...listedWeekdays];
 if (schoolDirectory.some((club) => club.pending)) {
-  dayLabels.push(["Unconfirmed", "Unconfirmed"]);
+  dayChoices.push("Unconfirmed");
 }
+
+function dayName(day) {
+  if (!day) return tr("All days", "全部活动日");
+  if (day === "Unconfirmed") return tr("Unconfirmed", "待确认");
+  return tr(day, listedDays.get(day) || day);
+}
+
+function showDay(node, day) {
+  if (language === "en" && listedDays.has(day)) {
+    node.replaceChildren(
+      element("span", day, "weekday-full"),
+      element("span", day.slice(0, 3), "weekday-short"),
+    );
+  } else {
+    node.textContent = dayName(day);
+  }
+}
+
 const dayButtons = new Map();
-for (const [day, label] of dayLabels) {
+for (const day of dayChoices) {
   const button = element("button");
   button.type = "button";
   button.dataset.day = day;
-  if (day && day !== label) {
-    button.title = day;
-    button.append(
-      element("span", day, "weekday-full"),
-      element("span", label, "weekday-short"),
-    );
-  } else {
-    button.textContent = label;
-  }
   button.addEventListener("click", () => {
     selectedDay = day;
     applyFilters();
@@ -205,19 +214,45 @@ const subjectIndex = document.querySelector("#subject-index");
 const subjectGroups = new Map(
   schoolDirectory.map((club) => [club.category, club.chineseCategory]),
 );
+const otherCategories = {
+  Arts: "艺术",
+  STEM: "科学与技术",
+  Service: "公益服务",
+  Ideas: "思辨",
+};
 
-for (const [category, translation] of subjectGroups) {
+function categoryName(category) {
+  return tr(
+    category,
+    subjectGroups.get(category) || otherCategories[category] || category,
+  );
+}
+
+for (const category of subjectGroups.keys()) {
   const button = element("button");
   button.type = "button";
   button.dataset.subject = category;
-  const label = element("span", category, "subject-label");
-  label.append(chinese(translation));
-  button.append(label, element("span", "", "subject-count"));
+  button.append(
+    element("span", "", "subject-label"),
+    element("span", "", "subject-count"),
+  );
   button.addEventListener("click", () => {
     interest.value = interest.value === category ? "" : category;
     applyFilters();
   });
   subjectIndex.append(button);
+}
+
+function localizeFilters() {
+  for (const [day, button] of dayButtons) {
+    showDay(button, day);
+    button.setAttribute("aria-label", dayName(day));
+  }
+  for (const button of subjectIndex.children) {
+    button.querySelector(".subject-label").textContent = categoryName(
+      button.dataset.subject,
+    );
+  }
 }
 
 function normalizeSearch(text) {
@@ -240,9 +275,9 @@ function render(category = interest.value) {
   );
   const selected = available.has(category) ? category : "";
   interest.replaceChildren(
-    new Option("All interests", ""),
+    new Option(label("allInterests"), ""),
     ...categories.map((name) => {
-      const option = new Option(name, name);
+      const option = new Option(categoryName(name), name);
       option.disabled = !available.has(name);
       return option;
     }),
@@ -281,7 +316,9 @@ function render(category = interest.value) {
         club.keywords,
         club.chineseName,
         club.chineseDescription,
-        club.chineseCategory,
+        club.chineseCategory || otherCategories[club.category],
+        ...(club.chineseActivities || []),
+        club.chineseGoodFor,
         club.chineseDay,
         club.day,
         ...(club.activities || []),
@@ -312,7 +349,12 @@ function render(category = interest.value) {
         .map(normalizeSearch);
       if (names.includes(phrase)) return 0;
       if (names.some((name) => name.includes(phrase))) return 1;
-      if (normalizeSearch(club.description).includes(phrase)) return 2;
+      const descriptions = [club.description, club.chineseDescription]
+        .filter(Boolean)
+        .map(normalizeSearch);
+      if (descriptions.some((description) => description.includes(phrase))) {
+        return 2;
+      }
       return 3;
     };
     visible.sort((a, b) => rank(a) - rank(b));
@@ -320,8 +362,11 @@ function render(category = interest.value) {
   const batch = visible.slice(0, shown);
   const more = document.querySelector("#show-more");
   more.hidden = batch.length === visible.length;
-  more.textContent =
-    "Show next " + Math.min(batchSize, visible.length - batch.length);
+  const nextCount = Math.min(batchSize, visible.length - batch.length);
+  more.textContent = tr(
+    "Show next " + nextCount,
+    "再显示 " + nextCount + " 条",
+  );
   document.querySelector("#clear-filters").hidden =
     !visible.length || !(selected || day || terms.length);
   cards.replaceChildren(
@@ -330,18 +375,28 @@ function render(category = interest.value) {
     ),
   );
   document.querySelector("#saved-count").textContent = saved.size;
-  document.querySelector("#count").textContent =
-    (batch.length < visible.length ? batch.length + " of " : "") +
-    visible.length +
-    (visible.length === 1 ? " listing" : " listings");
+  const total = visible.length;
+  const partial = batch.length < total;
+  document.querySelector("#count").textContent = tr(
+    (partial ? batch.length + " of " : "") +
+      total +
+      (total === 1 ? " listing" : " listings"),
+    (partial ? "已显示 " + batch.length + " 条，" : "") + "共 " + total + " 条",
+  );
   document.querySelector("#empty").hidden = visible.length !== 0;
   const noSaved = collection === "saved" && !pool.length;
   document.querySelector("#empty-message").textContent = noSaved
-    ? "Save a listing to keep it here."
-    : "No listings match this search.";
+    ? tr("Save a listing to keep it here.", "收藏的社团会显示在这里。")
+    : tr("No listings match this search.", "没有符合条件的社团。");
   document.querySelector("#empty-action").textContent = noSaved
-    ? "Browse school listings"
-    : "Clear filters";
+    ? label("schoolListings")
+    : label("clear");
+  document.querySelector("#saved-status").textContent = memoryOnly
+    ? tr(
+        "Your shortlist will last for this visit only.",
+        "本次收藏仅在当前访问期间有效。",
+      )
+    : "";
 }
 collectionButtons.forEach((button) =>
   button.addEventListener("click", () =>
@@ -380,13 +435,13 @@ document.querySelector("#show-more").addEventListener("click", () => {
 function profileSchedule(club) {
   const schedule = element("section", undefined, "profile-schedule");
   const header = element("div", undefined, "profile-schedule-header");
-  const heading = element("h3", "Activity day");
+  const heading = element("h3", tr("Activity day", "活动日"));
   heading.id = "profile-schedule-title";
   schedule.setAttribute("aria-labelledby", heading.id);
 
   const browse = element(
     "button",
-    "Browse " + club.day + " clubs",
+    tr("Browse " + club.day + " clubs", "浏览" + dayName(club.day) + "社团"),
     "profile-schedule-browse",
   );
   browse.type = "button";
@@ -401,11 +456,7 @@ function profileSchedule(club) {
       cell.setAttribute("aria-current", "true");
       cell.classList.toggle("profile-day-pending", club.pending);
     }
-    cell.append(
-      element("span", day, "weekday-full"),
-      element("span", day.slice(0, 3), "weekday-short"),
-      chinese(listedDays.get(day)),
-    );
+    showDay(cell, day);
     week.append(cell);
   }
   schedule.append(header, week);
@@ -413,7 +464,10 @@ function profileSchedule(club) {
     schedule.append(
       element(
         "p",
-        club.day + " is awaiting confirmation.",
+        tr(
+          club.day + " is awaiting confirmation.",
+          dayName(club.day) + "的安排待确认。",
+        ),
         "profile-schedule-note",
       ),
     );
@@ -426,58 +480,51 @@ function renderDirectoryProfile(club, idea) {
   if (!club.description && !idea) return;
 
   const story = element("div", undefined, "profile-story");
-  if (idea) story.append(element("h3", "Meeting idea"));
-  const translation = element("details", undefined, "profile-translation");
-  const summary = element("summary", idea ? "活动建议（中文）" : "中文简介");
-  translation.lang = "zh-CN";
-  translation.append(
-    summary,
-    element("p", idea ? idea.chinese : club.chineseDescription),
-  );
+  if (idea) story.append(element("h3", tr("Meeting idea", "活动建议")));
   story.append(
-    element("p", idea ? idea.english : club.description, "profile-prose"),
-    translation,
+    element(
+      "p",
+      idea ? tr(idea.english, idea.chinese) : clubDescription(club),
+      "profile-prose",
+    ),
   );
   dialogContent.append(story);
 }
 
-function openClub(club) {
-  const idea = profileIdeas[club.id];
+function renderClub(club) {
   const section = document.querySelector("#profile-kind");
   section.textContent = club.number
-    ? club.category
+    ? categoryName(club.category)
     : club.source
-      ? "Performing groups"
-      : "Example idea";
-  if (club.number) {
-    section.append(chinese(club.chineseCategory));
-  }
-  document.title = club.name + " | WLSA Clubs";
+      ? tr("Performing groups", "表演团体")
+      : tr("Example idea", "示例创意");
+  const name = clubName(club);
+  document.title = name + " | " + label("footer");
   const title = dialog.querySelector("#dialog-title");
-  title.textContent = club.name;
-  title.classList.toggle("profile-title-long", club.name.length > 55);
+  title.textContent = name;
+  title.classList.toggle("profile-title-long", name.length > 55);
   const subtitle = dialog.querySelector("#profile-subtitle");
-  subtitle.replaceChildren();
-  if (club.number && club.chineseName !== club.name) {
-    subtitle.append(chinese(club.chineseName));
-  } else if (!club.number) {
-    subtitle.textContent = club.category;
-  }
+  subtitle.textContent = club.number ? "" : categoryName(club.category);
   subtitle.hidden = !subtitle.textContent;
   dialogContent.replaceChildren();
   if (club.number) {
-    renderDirectoryProfile(club, idea);
+    renderDirectoryProfile(club, profileIdeas[club.id]);
   } else if (club.source) {
-    dialogContent.append(element("p", club.description, "dialog-description"));
-    const source = element("a", "Read the school’s listing");
+    dialogContent.append(
+      element("p", clubDescription(club), "dialog-description"),
+    );
+    const source = element(
+      "a",
+      tr("Read the school’s listing", "查看学校介绍"),
+    );
     source.href = club.source;
     const reference = element("p", undefined, "profile-source");
     reference.append(
       source,
       element(
         "small",
-        "Checked " +
-          new Intl.DateTimeFormat("en-GB", {
+        tr("Checked ", "查阅日期：") +
+          new Intl.DateTimeFormat(tr("en-GB", "zh-CN"), {
             dateStyle: "long",
             timeZone: "UTC",
           }).format(new Date(club.checked)),
@@ -485,46 +532,68 @@ function openClub(club) {
     );
     dialogContent.append(reference);
   } else {
-    dialogContent.append(element("p", club.description, "dialog-description"));
-    const list = element("ul");
-    list.append(...club.activities.map((activity) => element("li", activity)));
     dialogContent.append(
-      element("h3", "Try this at a first meeting"),
+      element("p", clubDescription(club), "dialog-description"),
+    );
+    const list = element("ul");
+    const activities = tr(club.activities, club.chineseActivities);
+    list.append(...activities.map((activity) => element("li", activity)));
+    dialogContent.append(
+      element("h3", tr("Try this at a first meeting", "第一次活动可以这样做")),
       list,
-      element("p", club.goodFor),
+      element("p", tr(club.goodFor, club.chineseGoodFor)),
     );
   }
   if (club.number) {
     const joining = element("section", undefined, "profile-join");
     const nextStep = element(
       "p",
-      "Ask your form tutor or Student Life when and where the club meets and how to sign up.",
+      tr(
+        "Ask your form tutor or Student Life when and where the club meets and how to sign up.",
+        "请向班主任或学生事务部门了解活动时间、地点和报名方式。",
+      ),
     );
-    const info = element("a", "WLSA’s CCA page");
+    const info = element("a", tr("WLSA’s CCA page", "WLSA 社团活动页面"));
     info.href = "https://www.wlsash.org.cn/campus-life/cca";
-    joining.append(element("h3", "How to join"), nextStep, info);
+    joining.append(
+      element("h3", tr("How to join", "如何加入")),
+      nextStep,
+      info,
+    );
     dialogContent.append(joining);
   }
   const actions = element("div", undefined, "dialog-actions");
   const save = element("button", undefined, "dialog-save");
   save.dataset.dialogSave = club.id;
   saveLabel(save, club);
-  const copy = element("button", "Copy profile link", "dialog-copy");
+  const copy = element(
+    "button",
+    tr("Copy profile link", "复制社团链接"),
+    "dialog-copy",
+  );
   copy.dataset.copy = club.id;
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
   actions.append(save, copy);
   if (club.number) {
-    const source = element("a", "Source directory (CSV)", "profile-csv");
+    const source = element(
+      "a",
+      tr("Source directory (CSV)", "原始社团名单（CSV）"),
+      "profile-csv",
+    );
     source.href = club.source;
     source.download = "";
     actions.append(source);
   }
   dialogContent.append(actions, status);
-  dialog.scrollTop = 0;
+}
+
+function openClub(club) {
+  renderClub(club);
   dialog.dataset.clubId = club.id;
   dialog.returnValue = "";
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 function syncProfileFromUrl() {
   const isClubLink = location.hash.startsWith("#club/");
@@ -593,14 +662,19 @@ dialog.addEventListener("click", async (event) => {
       byId.get(save.dataset.dialogSave),
       save.getAttribute("aria-pressed") !== "true",
     );
-  if (event.target.closest("[data-copy]")) {
-    const status = dialog.querySelector(".copy-status");
+  const copy = event.target.closest("[data-copy]");
+  if (copy) {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(location.href);
-      status.textContent = "Profile link copied.";
+      copied = true;
     } catch {
-      status.textContent =
-        "Select the URL in your address bar to copy this profile.";
+      // If clipboard access is unavailable, show how to copy the same URL.
+    }
+    if (dialog.open && dialog.dataset.clubId === copy.dataset.copy) {
+      dialog.querySelector(".copy-status").textContent = copied
+        ? tr("Profile link copied.", "已复制社团链接。")
+        : tr("Copy the URL from your address bar.", "请从地址栏复制链接。");
     }
   }
   if (event.target === dialog || event.target.closest(".dialog-close"))
@@ -608,7 +682,7 @@ dialog.addEventListener("click", async (event) => {
 });
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
-  document.title = directoryTitle;
+  document.title = label("pageTitle");
   if (["browse", "unavailable"].includes(dialog.returnValue)) return;
   if (location.hash === "#club/" + dialog.dataset.clubId) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
@@ -649,6 +723,33 @@ window.addEventListener("storage", (event) => {
     (replacement || search).focus({ preventScroll: true });
   }
 });
+function applyLanguage() {
+  updateLanguageControls();
+  localizeFilters();
+  document.title = label("pageTitle");
+  render();
+  if (dialog.open) {
+    const position = dialog.scrollTop;
+    renderClub(byId.get(dialog.dataset.clubId));
+    dialog.scrollTop = position;
+  }
+}
+
+for (const button of document.querySelectorAll("[data-language-switch]")) {
+  button.addEventListener("click", () => {
+    language = tr("zh-CN", "en");
+    try {
+      localStorage.setItem(languageKey, language);
+    } catch {
+      // Keep the choice in memory for this visit.
+    }
+    applyLanguage();
+  });
+}
+
+updateLanguageControls();
+localizeFilters();
+document.title = label("pageTitle");
 const initialClub =
   location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
 chooseCollection(initialClub && !initialClub.source ? "examples" : "school");

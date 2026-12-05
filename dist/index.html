@@ -13,37 +13,58 @@
     <script src="directory.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="profile-ideas.js" defer></script>
+    <script src="locale.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-label="skip">Skip to content</a>
     <header class="header" id="top">
-      <a class="brand" href="#top" aria-label="WLSA Clubs home"
-        ><strong>WLSA</strong> <span>Clubs</span></a
+      <a
+        class="brand"
+        href="#top"
+        aria-label="WLSA Clubs home"
+        data-aria-label="home"
+        ><strong>WLSA</strong> <span data-label="clubs">Clubs</span></a
       >
-      <p class="school-name">WLSA Shanghai Academy</p>
+      <div class="header-tools">
+        <p class="school-name" data-label="schoolName">WLSA Shanghai Academy</p>
+        <button
+          class="language-switch"
+          type="button"
+          data-language-switch
+          hidden
+          lang="zh-CN"
+        >
+          中文
+        </button>
+      </div>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <h1 id="hero-title">The club <span>book</span></h1>
-            <p class="hero-zh" lang="zh-CN">社团手册</p>
-            <p class="hero-description">
+            <h1 id="hero-title">
+              <span data-label="heroFirst">The club</span>
+              <span data-label="heroSecond">book</span>
+            </h1>
+            <p class="hero-description" data-label="heroDescription">
               Find a club by name, interest or activity day.
             </p>
-            <a class="hero-link" href="#explore">Browse clubs</a>
+            <a class="hero-link" href="#explore" data-label="browse"
+              >Browse clubs</a
+            >
           </div>
           <p class="hero-edition">
-            <strong id="directory-total">101</strong> <span>clubs</span>
+            <strong id="directory-total">101</strong>
+            <span data-label="clubCount">clubs</span>
           </p>
         </div>
       </section>
       <section class="explore" id="explore" aria-labelledby="explore-title">
         <div class="wrap">
           <div class="index-heading">
-            <h2 class="directory-heading" id="explore-title">
-              Club index <span lang="zh-CN">社团索引</span>
+            <h2 class="directory-heading" id="explore-title" data-label="index">
+              Club index
             </h2>
             <p class="result-count" id="count" role="status"></p>
           </div>
@@ -60,10 +81,14 @@
             hidden
           >
             <p>
-              <strong>Club link unavailable.</strong> Search by club name or
-              browse the school listings.
+              <strong data-label="unavailable">Club link unavailable.</strong>
+              <span data-label="recovery"
+                >Search by club name or browse the school listings.</span
+              >
             </p>
-            <a href="#explore">Browse school listings</a>
+            <a href="#explore" data-label="schoolListings"
+              >Browse school listings</a
+            >
           </div>
           <div id="directory-controls" hidden>
             <div class="toolbar">
@@ -71,15 +96,21 @@
                 <input
                   id="search"
                   type="search"
-                  placeholder="Club name / 社团名"
+                  placeholder="Club name"
                   aria-label="Search this collection"
+                  data-aria-label="searchLabel"
                 />
-                <button id="clear-filters" type="button" hidden>
+                <button
+                  id="clear-filters"
+                  type="button"
+                  data-label="clear"
+                  hidden
+                >
                   Clear filters
                 </button>
               </div>
               <label class="interest" hidden
-                >Interest
+                ><span data-label="interest">Interest</span>
                 <select id="interest">
                   <option value="">All interests</option>
                 </select></label
@@ -89,6 +120,7 @@
                 class="week-filter"
                 role="group"
                 aria-label="Filter by activity day"
+                data-aria-label="dayFilter"
                 hidden
               ></div>
             </div>
@@ -96,9 +128,11 @@
               class="collections"
               role="group"
               aria-label="Directory collection"
+              data-aria-label="collectionFilter"
             >
               <button
                 data-collection="school"
+                data-label="school"
                 type="button"
                 aria-pressed="true"
               >
@@ -106,6 +140,7 @@
               </button>
               <button
                 data-collection="examples"
+                data-label="examples"
                 type="button"
                 aria-pressed="false"
               >
@@ -116,13 +151,16 @@
                 type="button"
                 aria-pressed="false"
               >
-                Saved (<span id="saved-count">0</span>)
+                <span data-label="saved">Saved</span> (<span id="saved-count"
+                  >0</span
+                >)
               </button>
             </div>
             <div
               id="subject-index"
               role="group"
               aria-label="Filter clubs by subject"
+              data-aria-label="subjectFilter"
               hidden
             ></div>
             <div class="cards" id="cards"></div>
@@ -146,15 +184,27 @@
         aria-labelledby="dialog-title"
       >
         <div class="dialog-top">
-          <span id="profile-kind"></span
-          ><button
-            class="dialog-close"
-            type="button"
-            aria-label="Close profile"
-            autofocus
-          >
-            ×
-          </button>
+          <span id="profile-kind"></span>
+          <div class="dialog-tools">
+            <button
+              class="language-switch"
+              type="button"
+              data-language-switch
+              hidden
+              lang="zh-CN"
+            >
+              中文
+            </button>
+            <button
+              class="dialog-close"
+              type="button"
+              aria-label="Close profile"
+              data-aria-label="close"
+              autofocus
+            >
+              ×
+            </button>
+          </div>
         </div>
         <header class="profile-heading">
           <h2 id="dialog-title"></h2>
@@ -164,8 +214,8 @@
       </dialog>
     </main>
     <footer class="footer wrap">
-      <strong>WLSA Clubs</strong>
-      <a href="#top">Back to top</a>
+      <strong data-label="footer">WLSA Clubs</strong>
+      <a href="#top" data-label="back">Back to top</a>
     </footer>
   </body>
 </html>
