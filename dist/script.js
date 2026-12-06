@@ -619,16 +619,6 @@ function renderClub(club) {
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
   actions.append(save, copy);
-  if (club.number) {
-    const source = element(
-      "a",
-      tr("Source directory (CSV)", "原始社团名单（CSV）"),
-      "profile-csv",
-    );
-    source.href = club.source;
-    source.download = "";
-    actions.append(source);
-  }
   dialogContent.append(actions, status);
 }
 

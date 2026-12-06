@@ -20,8 +20,7 @@ const labels = {
   home: ["WLSA Clubs home", "WLSA 社团首页"],
   clubs: ["Clubs", "社团"],
   schoolName: ["WLSA Shanghai Academy", "WLSA 上海学校"],
-  heroFirst: ["The club", "社团"],
-  heroSecond: ["book", "手册"],
+  heroTitle: ["The club\nbook", "社团\n手册"],
   heroDescription: [
     "Find a club by name, interest or activity day.",
     "按名称、兴趣或活动日查找社团。",

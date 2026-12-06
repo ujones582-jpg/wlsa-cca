@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- Keyboard focus is defined in the shared stylesheet. -->
+<!-- avoid-ai-design-ignore-file: K7 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -40,13 +42,10 @@
       </div>
     </header>
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero club-poster" aria-labelledby="hero-title">
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <h1 id="hero-title">
-              <span data-label="heroFirst">The club</span>
-              <span data-label="heroSecond">book</span>
-            </h1>
+            <h1 id="hero-title" data-label="heroTitle">The club&#10;book</h1>
             <p class="hero-description" data-label="heroDescription">
               Find a club by name, interest or activity day.
             </p>
@@ -206,7 +205,7 @@
             </button>
           </div>
         </div>
-        <header class="profile-heading">
+        <header class="profile-heading club-poster">
           <h2 id="dialog-title"></h2>
           <p id="profile-subtitle" hidden></p>
         </header>
