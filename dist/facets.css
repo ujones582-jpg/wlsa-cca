@@ -242,8 +242,11 @@ html[lang="zh-CN"] .facet-lead h1 {
   justify-items: center;
   min-width: 0;
   padding: clamp(12px, 3vw, 30px);
-  background: linear-gradient(160deg, #e4eef9, #f4f8fc);
-  border-bottom: 3px solid #b9cce2;
+  background:
+    radial-gradient(ellipse at 30% 14%, #f9fcff 0%, transparent 57%),
+    linear-gradient(151deg, #cfdff1, #eaf1fa 64%, #dce8f5);
+  border: 1px solid #c0d0e2;
+  border-bottom-width: 3px;
 }
 .lottery-scene {
   width: 100%;
