@@ -12,10 +12,12 @@
     <title>WLSA Clubs | Club directory</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="facets.css" />
     <script src="directory.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="profile-ideas.js" defer></script>
     <script src="locale.js" defer></script>
+    <script src="facets.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -23,7 +25,7 @@
     <header class="header" id="top">
       <a
         class="brand"
-        href="#top"
+        href="#overview"
         aria-label="WLSA Clubs home"
         data-aria-label="home"
         ><strong>WLSA</strong> <span data-label="clubs">Clubs</span></a
@@ -40,140 +42,291 @@
           中文
         </button>
       </div>
+      <nav
+        class="facet-nav"
+        aria-label="Explore clubs"
+        data-aria-label="facetNav"
+        hidden
+      >
+        <a
+          href="#overview"
+          data-facet-link="overview"
+          data-label="overview"
+          aria-current="page"
+          >Overview</a
+        >
+        <a href="#maps" data-facet-link="maps" data-label="maps">Maps</a>
+        <a href="#lottery" data-facet-link="lottery" data-label="lottery"
+          >Lottery</a
+        >
+      </nav>
     </header>
     <main id="main">
-      <section class="hero club-poster" aria-labelledby="hero-title">
-        <div class="wrap hero-inner">
-          <div class="hero-copy">
-            <h1 id="hero-title" data-label="heroTitle">The club&#10;book</h1>
-            <p class="hero-description" data-label="heroDescription">
-              Find a club by name, interest or activity day.
-            </p>
-            <a class="hero-link" href="#explore" data-label="browse"
-              >Browse clubs</a
-            >
-          </div>
-          <p class="hero-edition">
-            <strong id="directory-total">101</strong>
-            <span data-label="clubCount">clubs</span>
-          </p>
-        </div>
-      </section>
-      <section class="explore" id="explore" aria-labelledby="explore-title">
-        <div class="wrap">
-          <div class="index-heading">
-            <h2 class="directory-heading" id="explore-title" data-label="index">
-              Club index
-            </h2>
-            <p class="result-count" id="count" role="status"></p>
-          </div>
-          <p id="directory-fallback">
-            Download the source list in
-            <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
-              >CSV format</a
-            >.
-          </p>
-          <div
-            class="club-link-notice"
-            id="club-link-notice"
-            tabindex="-1"
-            hidden
-          >
-            <p>
-              <strong data-label="unavailable">Club link unavailable.</strong>
-              <span data-label="recovery"
-                >Search by club name or browse the school listings.</span
+      <div id="overview" data-facet="overview">
+        <section class="hero club-poster" aria-labelledby="hero-title">
+          <div class="wrap hero-inner">
+            <div class="hero-copy">
+              <h1 id="hero-title" tabindex="-1" data-label="heroTitle">
+                The club&#10;book
+              </h1>
+              <p class="hero-description" data-label="heroDescription">
+                Find a club by name, interest or activity day.
+              </p>
+              <a class="hero-link" href="#explore" data-label="browse"
+                >Browse clubs</a
               >
+            </div>
+            <p class="hero-edition">
+              <strong id="directory-total">101</strong>
+              <span data-label="clubCount">clubs</span>
             </p>
-            <a href="#explore" data-label="schoolListings"
-              >Browse school listings</a
-            >
           </div>
-          <div id="directory-controls" hidden>
-            <div class="toolbar">
-              <div class="search">
-                <input
-                  id="search"
-                  type="search"
-                  placeholder="Club name"
-                  aria-label="Search this collection"
-                  data-aria-label="searchLabel"
-                />
-                <button
-                  id="clear-filters"
-                  type="button"
-                  data-label="clear"
-                  hidden
+        </section>
+        <section class="explore" id="explore" aria-labelledby="explore-title">
+          <div class="wrap">
+            <div class="index-heading">
+              <h2
+                class="directory-heading"
+                id="explore-title"
+                data-label="index"
+              >
+                Club index
+              </h2>
+              <p class="result-count" id="count" role="status"></p>
+            </div>
+            <p id="directory-fallback">
+              Download the source list in
+              <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
+                >CSV format</a
+              >.
+            </p>
+            <div
+              class="club-link-notice"
+              id="club-link-notice"
+              tabindex="-1"
+              hidden
+            >
+              <p>
+                <strong data-label="unavailable">Club link unavailable.</strong>
+                <span data-label="recovery"
+                  >Search by club name or browse the school listings.</span
                 >
-                  Clear filters
+              </p>
+              <a href="#explore" data-label="schoolListings"
+                >Browse school listings</a
+              >
+            </div>
+            <div id="directory-controls" hidden>
+              <div class="toolbar">
+                <div class="search">
+                  <input
+                    id="search"
+                    type="search"
+                    placeholder="Club name"
+                    aria-label="Search this collection"
+                    data-aria-label="searchLabel"
+                  />
+                  <button
+                    id="clear-filters"
+                    type="button"
+                    data-label="clear"
+                    hidden
+                  >
+                    Clear filters
+                  </button>
+                </div>
+                <label class="interest" hidden
+                  ><span data-label="interest">Interest</span>
+                  <select id="interest">
+                    <option value="">All interests</option>
+                  </select></label
+                >
+                <div
+                  id="week-filter"
+                  class="week-filter"
+                  role="group"
+                  aria-label="Filter by activity day"
+                  data-aria-label="dayFilter"
+                  hidden
+                ></div>
+              </div>
+              <div
+                class="collections"
+                role="group"
+                aria-label="Directory collection"
+                data-aria-label="collectionFilter"
+              >
+                <button
+                  data-collection="school"
+                  data-label="school"
+                  type="button"
+                  aria-pressed="true"
+                >
+                  School listings
+                </button>
+                <button
+                  data-collection="examples"
+                  data-label="examples"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Example ideas
+                </button>
+                <button
+                  data-collection="saved"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span data-label="saved">Saved</span> (<span id="saved-count"
+                    >0</span
+                  >)
                 </button>
               </div>
-              <label class="interest" hidden
-                ><span data-label="interest">Interest</span>
-                <select id="interest">
-                  <option value="">All interests</option>
-                </select></label
-              >
               <div
-                id="week-filter"
-                class="week-filter"
+                id="subject-index"
                 role="group"
-                aria-label="Filter by activity day"
-                data-aria-label="dayFilter"
+                aria-label="Filter clubs by subject"
+                data-aria-label="subjectFilter"
                 hidden
               ></div>
+              <div class="cards" id="cards"></div>
+              <button
+                class="show-more"
+                id="show-more"
+                type="button"
+                hidden
+              ></button>
+              <div class="empty" id="empty" hidden>
+                <p id="empty-message"></p>
+                <button id="empty-action" type="button">Clear filters</button>
+              </div>
+              <p class="saved-note" id="saved-status" role="status"></p>
             </div>
-            <div
-              class="collections"
-              role="group"
-              aria-label="Directory collection"
-              data-aria-label="collectionFilter"
-            >
-              <button
-                data-collection="school"
-                data-label="school"
-                type="button"
-                aria-pressed="true"
+          </div>
+        </section>
+      </div>
+      <section
+        class="facet-page wrap"
+        id="maps"
+        data-facet="maps"
+        aria-labelledby="maps-title"
+        hidden
+      >
+        <header class="facet-lead">
+          <h1 id="maps-title" tabindex="-1" data-label="mapTitle">
+            Campus map
+          </h1>
+          <p data-label="mapIntro">
+            Start with Building 9 or 3, then choose a floor to see its rooms.
+          </p>
+        </header>
+        <div class="map-spread">
+          <figure class="campus-figure">
+            <div class="campus-plan">
+              <div class="campus campus-303">
+                <span class="campus-name" data-label="campus303"
+                  >303 Campus</span
+                >
+                <div class="campus-field" aria-hidden="true"></div>
+                <div
+                  class="campus-footprint footprint-west"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="campus-footprint footprint-middle"
+                  aria-hidden="true"
+                ></div>
+                <button
+                  class="map-cluster cluster-9"
+                  type="button"
+                  data-building="9"
+                  aria-controls="map-detail"
+                  aria-expanded="false"
+                ></button>
+              </div>
+              <div class="campus campus-299">
+                <span class="campus-name" data-label="campus299"
+                  >299 Campus</span
+                >
+                <div class="campus-field" aria-hidden="true"></div>
+                <div
+                  class="campus-footprint footprint-east"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="campus-footprint footprint-south"
+                  aria-hidden="true"
+                ></div>
+                <button
+                  class="map-cluster cluster-3"
+                  type="button"
+                  data-building="3"
+                  aria-controls="map-detail"
+                  aria-expanded="false"
+                ></button>
+              </div>
+              <span class="campus-crossroad" data-label="crossroad"
+                >Qinggang Road</span
               >
-                School listings
-              </button>
-              <button
-                data-collection="examples"
-                data-label="examples"
-                type="button"
-                aria-pressed="false"
-              >
-                Example ideas
-              </button>
-              <button
-                data-collection="saved"
-                type="button"
-                aria-pressed="false"
-              >
-                <span data-label="saved">Saved</span> (<span id="saved-count"
-                  >0</span
-                >)
-              </button>
+              <span class="campus-road" data-label="road">Tongji Road</span>
             </div>
-            <div
-              id="subject-index"
-              role="group"
-              aria-label="Filter clubs by subject"
-              data-aria-label="subjectFilter"
-              hidden
-            ></div>
-            <div class="cards" id="cards"></div>
+            <figcaption data-label="mapCaption">
+              Simplified campus layout. Club and room placements shown here are
+              examples.
+            </figcaption>
+          </figure>
+          <section
+            id="map-detail"
+            class="map-detail"
+            aria-labelledby="building-title"
+          ></section>
+        </div>
+      </section>
+      <section
+        class="facet-page wrap"
+        id="lottery"
+        data-facet="lottery"
+        aria-labelledby="lottery-title"
+        hidden
+      >
+        <div class="lottery-spread">
+          <div>
+            <header class="facet-lead">
+              <h1 id="lottery-title" tabindex="-1" data-label="lotteryTitle">
+                Club lottery
+              </h1>
+              <p data-label="lotteryIntro">
+                Not sure where to start? Draw a slip from the club list and see
+                what comes out.
+              </p>
+            </header>
             <button
-              class="show-more"
-              id="show-more"
+              id="lottery-spin"
+              class="lottery-spin"
               type="button"
-              hidden
-            ></button>
-            <div class="empty" id="empty" hidden>
-              <p id="empty-message"></p>
-              <button id="empty-action" type="button">Clear filters</button>
+              data-label="drawFirst"
+            >
+              Spin for a club
+            </button>
+          </div>
+          <div class="lottery-machine" id="lottery-machine">
+            <div class="lottery-drum" aria-hidden="true">
+              <div class="drum-arm"></div>
+              <div class="drum-hub"></div>
+              <div class="drum-slips">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
             </div>
-            <p class="saved-note" id="saved-status" role="status"></p>
+            <div class="lottery-slot" aria-hidden="true"></div>
+            <p id="lottery-status" class="sr-only" role="status"></p>
+            <div class="lottery-paper" id="lottery-paper" hidden>
+              <p id="lottery-category" class="lottery-category"></p>
+              <h2 id="lottery-name"></h2>
+              <p id="lottery-day"></p>
+              <a id="lottery-profile" data-label="viewClub"
+                >Open club profile</a
+              >
+            </div>
           </div>
         </div>
       </section>

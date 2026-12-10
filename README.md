@@ -16,6 +16,10 @@ After a listing edit, run `node --test tests/catalog.test.cjs` to check that pro
 
 Saved clubs are stored in each browser. A shared profile link opens the corresponding directory entry.
 
+## Campus map
+
+The schematic follows the school's CCA fair map. The club roster has no building, floor, or room fields. The sample placements in `dist/facets.js` demonstrate the building-to-floor-to-room flow. Replace those examples with the school's assigned locations when you have the room roster.
+
 ## Files to edit
 
 | File              | Purpose                                                  |

@@ -11,6 +11,32 @@ function tr(english, chinese) {
 }
 
 const labels = {
+  facetNav: ["Explore clubs", "探索社团"],
+  overview: ["Overview", "总览"],
+  maps: ["Maps", "地图"],
+  lottery: ["Lottery", "抽签"],
+  mapTitle: ["Campus map", "校园地图"],
+  mapIntro: [
+    "Start with Building 9 or 3, then choose a floor to see its rooms.",
+    "从 9 号楼或 3 号楼开始，选择楼层查看房间。",
+  ],
+  campus303: ["303 Campus", "303 校区"],
+  campus299: ["299 Campus", "299 校区"],
+  crossroad: ["Qinggang Road", "青岗路"],
+  road: ["Tongji Road", "同济路"],
+  mapCaption: [
+    "Simplified campus layout. Club and room placements shown here are examples.",
+    "校园示意图。图中的社团分布和房间号均为示例。",
+  ],
+  lotteryTitle: ["Club lottery", "社团抽签"],
+  lotteryIntro: [
+    "Not sure where to start? Draw a slip from the club list and see what comes out.",
+    "还没想好加入哪个社团？抽一张纸条，看看会遇到哪个社团。",
+  ],
+  drawFirst: ["Spin for a club", "抽一个社团"],
+  drawAgain: ["Draw another club", "再抽一个社团"],
+  drawing: ["Drawing a club…", "正在抽签…"],
+  viewClub: ["Open club profile", "查看社团详情"],
   pageTitle: ["WLSA Clubs | Club directory", "WLSA 社团｜社团索引"],
   metaDescription: [
     "A student-built prototype for exploring clubs at WLSA Shanghai Academy.",

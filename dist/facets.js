@@ -1,0 +1,250 @@
+// The roster supplies club names and days. All floor and room placements here
+// are walkthrough examples until Student Life supplies a room roster.
+const campusExamples = {
+  9: {
+    campus: "campus303",
+    floors: {
+      2: [
+        ["201", "cca-3"],
+        ["203", "cca-24"],
+      ],
+      3: [
+        ["302", "cca-8"],
+        ["306", "cca-10"],
+      ],
+    },
+  },
+  3: {
+    campus: "campus299",
+    floors: {
+      3: [
+        ["301", "cca-7"],
+        ["305", "cca-63"],
+      ],
+      4: [
+        ["401", "cca-1"],
+        ["404", "cca-31"],
+      ],
+    },
+  },
+};
+
+const facetPanels = new Map(
+  [...document.querySelectorAll("[data-facet]")].map((page) => [
+    page.dataset.facet,
+    page,
+  ]),
+);
+const facetNav = document.querySelector(".facet-nav");
+let activeFacet = "overview";
+
+function facetTitle() {
+  return activeFacet === "overview"
+    ? label("pageTitle")
+    : label(activeFacet === "maps" ? "mapTitle" : "lotteryTitle") +
+        " | " +
+        label("footer");
+}
+
+function syncFacetFromUrl(isClubLink) {
+  const route = location.hash.slice(1);
+  const next = isClubLink ? history.state?.clubFacet : route;
+  const chosen = facetPanels.has(next)
+    ? next
+    : ["main", "top"].includes(route)
+      ? activeFacet
+      : "overview";
+  const changed = activeFacet !== chosen;
+  activeFacet = chosen;
+  for (const [name, panel] of facetPanels) panel.hidden = name !== chosen;
+  for (const link of facetNav.querySelectorAll("[data-facet-link]")) {
+    if (link.dataset.facetLink === chosen)
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (!isClubLink) document.title = facetTitle();
+  if (changed && !isClubLink && route === chosen) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    facetPanels.get(chosen).querySelector("h1").focus({ preventScroll: true });
+  }
+}
+
+const mapPage = facetPanels.get("maps");
+const mapDetail = document.querySelector("#map-detail");
+const mapMarkers = mapPage.querySelectorAll("[data-building]");
+let buildingNumber = "";
+let floorNumber = "";
+
+function buildingName(number) {
+  return tr("Building " + number, number + " 号楼");
+}
+
+function floorName(number) {
+  return tr("Floor " + number, number + " 楼");
+}
+
+function renderMap() {
+  for (const marker of mapMarkers) {
+    const number = marker.dataset.building;
+    const building = campusExamples[number];
+    const count = Object.values(building.floors).reduce(
+      (sum, rooms) => sum + rooms.filter(([, id]) => byId.has(id)).length,
+      0,
+    );
+    marker.setAttribute("aria-expanded", String(number === buildingNumber));
+    marker.replaceChildren(
+      element("span", tr("Building ", "楼栋 "), "sr-only"),
+      element("strong", number),
+      element("span", tr(count + " samples", count + " 个示例")),
+    );
+  }
+
+  const title = element(
+    "h2",
+    buildingNumber
+      ? buildingName(buildingNumber)
+      : tr("Choose a building", "选择一栋楼"),
+  );
+  title.id = "building-title";
+  title.tabIndex = -1;
+  mapDetail.replaceChildren(title);
+  if (!buildingNumber) {
+    mapDetail.append(
+      element(
+        "p",
+        tr(
+          "Select 9 on the 303 side or 3 on the 299 side to open its floor list.",
+          "选择 303 校区的 9 号楼或 299 校区的 3 号楼，查看楼层。",
+        ),
+      ),
+    );
+    return;
+  }
+
+  const building = campusExamples[buildingNumber];
+  mapDetail.append(
+    element(
+      "p",
+      label(building.campus) + " / " + tr("Sample locations", "示例位置"),
+      "map-detail-meta",
+    ),
+  );
+  const floorList = element("div", undefined, "map-floors");
+  for (const floor of Object.keys(building.floors).reverse()) {
+    const button = element("button", floorName(floor));
+    button.type = "button";
+    button.dataset.floor = floor;
+    button.setAttribute("aria-expanded", String(floorNumber === floor));
+    button.setAttribute("aria-controls", "map-rooms");
+    floorList.append(button);
+  }
+  const rooms = element("div", undefined, "map-rooms");
+  rooms.id = "map-rooms";
+  mapDetail.append(floorList, rooms);
+  if (!floorNumber) {
+    rooms.append(
+      element(
+        "p",
+        tr("Choose a floor to see its rooms.", "选择楼层查看房间。"),
+      ),
+    );
+    return;
+  }
+
+  const list = element("ul");
+  for (const [room, id] of building.floors[floorNumber]) {
+    const club = byId.get(id);
+    if (!club) continue;
+    const item = element("li");
+    const link = element("a", clubName(club));
+    link.href = "#club/" + id;
+    link.dataset.open = id;
+    item.append(
+      element("span", tr("Example room " + room, "示例房间 " + room)),
+      link,
+    );
+    list.append(item);
+  }
+  rooms.append(list);
+}
+
+function handleMapClick(event) {
+  const building = event.target.closest("[data-building]");
+  const floor = event.target.closest("[data-floor]");
+  if (building) {
+    const number = building.dataset.building;
+    buildingNumber = buildingNumber === number ? "" : number;
+    floorNumber = "";
+    renderMap();
+    (buildingNumber
+      ? document.querySelector("#building-title")
+      : building
+    ).focus();
+  } else if (floor) {
+    const number = floor.dataset.floor;
+    floorNumber = floorNumber === number ? "" : number;
+    renderMap();
+    mapDetail
+      .querySelector('[data-floor="' + number + '"]')
+      .focus({ preventScroll: true });
+  }
+}
+
+const spinButton = document.querySelector("#lottery-spin");
+const machine = document.querySelector("#lottery-machine");
+const lotteryPaper = document.querySelector("#lottery-paper");
+const lotteryStatus = document.querySelector("#lottery-status");
+let drawPile = [];
+let drawnClub;
+let drawing = false;
+
+function renderLottery() {
+  spinButton.textContent = label(
+    drawing ? "drawing" : drawnClub ? "drawAgain" : "drawFirst",
+  );
+  spinButton.setAttribute("aria-disabled", String(drawing));
+  lotteryPaper.hidden = drawing || !drawnClub;
+  if (!drawnClub || drawing) return;
+  const name = clubName(drawnClub);
+  document.querySelector("#lottery-name").textContent = name;
+  document.querySelector("#lottery-category").textContent = categoryName(
+    drawnClub.category,
+  );
+  const day = dayName(drawnClub.day);
+  document.querySelector("#lottery-day").textContent = drawnClub.pending
+    ? day + tr(" (awaiting confirmation)", "（待确认）")
+    : day;
+  const profile = document.querySelector("#lottery-profile");
+  profile.href = "#club/" + drawnClub.id;
+  profile.dataset.open = drawnClub.id;
+}
+
+function spinLottery() {
+  if (drawing) return;
+  if (!drawPile.length) drawPile = [...schoolDirectory];
+  drawing = true;
+  renderLottery();
+  lotteryStatus.textContent = label("drawing");
+  machine.classList.add("is-spinning");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(
+    () => {
+      const index = Math.floor(Math.random() * drawPile.length);
+      [drawnClub] = drawPile.splice(index, 1);
+      drawing = false;
+      machine.classList.remove("is-spinning");
+      renderLottery();
+      lotteryStatus.textContent =
+        tr("You drew ", "抽到的社团：") + clubName(drawnClub);
+    },
+    reduced ? 0 : 860,
+  );
+}
+
+function initializeFacets() {
+  facetNav.hidden = false;
+  mapPage.addEventListener("click", handleMapClick);
+  spinButton.addEventListener("click", spinLottery);
+  renderMap();
+  renderLottery();
+}

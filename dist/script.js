@@ -631,6 +631,7 @@ function openClub(club) {
 }
 function syncProfileFromUrl() {
   const isClubLink = location.hash.startsWith("#club/");
+  syncFacetFromUrl(isClubLink);
   const club = isClubLink && byId.get(location.hash.slice(6));
   const unavailable = isClubLink && !club;
   const shouldFocusNotice = unavailable && clubLinkNotice.hidden;
@@ -650,7 +651,7 @@ clubLinkNotice.querySelector("a").addEventListener("click", (event) => {
   chooseCollection("school");
   clearFilters();
 });
-cards.addEventListener("click", async (event) => {
+document.querySelector("#main").addEventListener("click", async (event) => {
   const link = event.target.closest("[data-open]");
   const save = event.target.closest("[data-save]");
   if (
@@ -661,7 +662,11 @@ cards.addEventListener("click", async (event) => {
     !event.altKey
   ) {
     event.preventDefault();
-    history.pushState({ wlsaClub: link.dataset.open }, "", link.href);
+    history.pushState(
+      { wlsaClub: link.dataset.open, clubFacet: activeFacet },
+      "",
+      link.href,
+    );
     syncProfileFromUrl();
   }
   if (save) {
@@ -682,6 +687,7 @@ dialog.addEventListener("click", async (event) => {
   if (day) {
     history.replaceState(null, "", "#explore");
     dialog.close("browse");
+    syncFacetFromUrl(false);
     chooseCollection("school");
     search.value = "";
     interest.value = "";
@@ -716,7 +722,7 @@ dialog.addEventListener("click", async (event) => {
 });
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
-  document.title = label("pageTitle");
+  document.title = facetTitle();
   if (["browse", "unavailable"].includes(dialog.returnValue)) return;
   if (location.hash === "#club/" + dialog.dataset.clubId) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
@@ -727,10 +733,13 @@ dialog.addEventListener("close", () => {
     }
   }
   const targetId = dialog.dataset.clubId;
-  const target = [...cards.querySelectorAll("[data-open]")].find(
+  const page = facetPanels.get(activeFacet);
+  const target = [...page.querySelectorAll("[data-open]")].find(
     (link) => link.dataset.open === targetId,
   );
-  (target || search).focus();
+  (
+    target || (activeFacet === "overview" ? search : page.querySelector("h1"))
+  ).focus();
 });
 window.addEventListener("hashchange", syncProfileFromUrl);
 window.addEventListener("popstate", syncProfileFromUrl);
@@ -760,7 +769,9 @@ window.addEventListener("storage", (event) => {
 function applyLanguage() {
   updateLanguageControls();
   localizeFilters();
-  document.title = label("pageTitle");
+  document.title = facetTitle();
+  renderMap();
+  renderLottery();
   render();
   if (dialog.open) {
     const position = dialog.scrollTop;
@@ -796,4 +807,5 @@ if (initialClub) {
 }
 directoryControls.hidden = false;
 document.querySelector("#directory-fallback").hidden = true;
+initializeFacets();
 syncProfileFromUrl();
