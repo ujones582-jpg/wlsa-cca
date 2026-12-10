@@ -223,57 +223,61 @@
         <div class="map-spread">
           <figure class="campus-figure">
             <div class="campus-plan">
-              <div class="campus campus-303">
-                <span class="campus-name" data-label="campus303"
-                  >303 Campus</span
-                >
-                <div class="campus-field" aria-hidden="true"></div>
-                <div
-                  class="campus-footprint footprint-west"
-                  aria-hidden="true"
-                ></div>
-                <div
-                  class="campus-footprint footprint-middle"
-                  aria-hidden="true"
-                ></div>
-                <button
-                  class="map-cluster cluster-9"
-                  type="button"
-                  data-building="9"
-                  aria-controls="map-detail"
-                  aria-expanded="false"
-                ></button>
-              </div>
-              <div class="campus campus-299">
-                <span class="campus-name" data-label="campus299"
-                  >299 Campus</span
-                >
-                <div class="campus-field" aria-hidden="true"></div>
-                <div
-                  class="campus-footprint footprint-east"
-                  aria-hidden="true"
-                ></div>
-                <div
-                  class="campus-footprint footprint-south"
-                  aria-hidden="true"
-                ></div>
-                <button
-                  class="map-cluster cluster-3"
-                  type="button"
-                  data-building="3"
-                  aria-controls="map-detail"
-                  aria-expanded="false"
-                ></button>
-              </div>
-              <span class="campus-crossroad" data-label="crossroad"
-                >Qinggang Road</span
-              >
-              <span class="campus-road" data-label="road">Tongji Road</span>
+              <img
+                src="assets/wlsa-campus-map.png"
+                alt="WLSA’s full CCA fair map of the 303 and 299 campuses"
+                data-alt-label="mapAlt"
+                width="3024"
+                height="1964"
+                loading="lazy"
+                decoding="async"
+              />
+              <button
+                class="map-pin pin-9"
+                type="button"
+                data-building="9"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                class="map-pin pin-3"
+                type="button"
+                data-building="3"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
             </div>
-            <figcaption data-label="mapCaption">
-              Simplified campus layout. Club and room placements shown here are
-              examples.
+            <figcaption>
+              <span data-label="mapCaption"
+                >Room assignments below are examples.</span
+              >
+              <a
+                href="assets/wlsa-campus-map.png"
+                target="_blank"
+                rel="noopener"
+                data-label="mapFullSize"
+                >Full-size map</a
+              >
             </figcaption>
+            <div
+              class="map-shortcuts"
+              role="group"
+              aria-label="Buildings"
+              data-aria-label="mapBuildings"
+            >
+              <button
+                type="button"
+                data-building="9"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="3"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+            </div>
           </figure>
           <section
             id="map-detail"
@@ -310,16 +314,35 @@
             </button>
           </div>
           <div class="lottery-machine" id="lottery-machine">
-            <div class="lottery-drum" aria-hidden="true">
-              <div class="drum-arm"></div>
-              <div class="drum-hub"></div>
-              <div class="drum-slips">
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <div
+              class="lottery-scene"
+              id="lottery-scene"
+              aria-hidden="true"
+              hidden
+            ></div>
+            <div
+              class="lottery-fallback"
+              id="lottery-fallback"
+              aria-hidden="true"
+            >
+              <div class="lottery-drum">
+                <div class="drum-arm"></div>
+                <div class="drum-hub"></div>
+                <div class="drum-slips">
+                  <span data-ball>3</span><span data-ball>7</span
+                  ><span data-ball>10</span><span data-ball>24</span
+                  ><span data-ball>31</span><span data-ball>44</span
+                  ><span data-ball>63</span>
+                </div>
               </div>
+              <div class="lottery-slot"></div>
             </div>
-            <div class="lottery-slot" aria-hidden="true"></div>
             <p id="lottery-status" class="sr-only" role="status"></p>
             <div class="lottery-paper" id="lottery-paper" hidden>
+              <div class="lottery-stamp">
+                <span data-label="ballNumber">Ball</span>
+                <strong id="lottery-ball-number"></strong>
+              </div>
               <p id="lottery-category" class="lottery-category"></p>
               <h2 id="lottery-name"></h2>
               <p id="lottery-day"></p>

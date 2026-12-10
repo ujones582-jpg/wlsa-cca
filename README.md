@@ -18,7 +18,11 @@ Saved clubs are stored in each browser. A shared profile link opens the correspo
 
 ## Campus map
 
-The schematic follows the school's CCA fair map. The club roster has no building, floor, or room fields. The sample placements in `dist/facets.js` demonstrate the building-to-floor-to-room flow. Replace those examples with the school's assigned locations when you have the room roster.
+The map tab displays the school's full CCA fair map from the supplied image. The club roster has no building, floor, or room fields. The sample placements in `dist/facets.js` demonstrate the building-to-floor-to-room flow. Replace those examples with the school's assigned locations when you have the room roster.
+
+## Club lottery
+
+The numbered drum uses a self-hosted Three.js 0.187.0 WebGL scene and a lightweight fallback. The number on the drawn ball is the club's roster number.
 
 ## Files to edit
 

@@ -42,6 +42,10 @@ const profileIdeas = {
       "比较两种飞机的机翼造型，或制作纸滑翔机，记录一处设计改动对飞行的影响。",
   },
   "cca-8": {
+    summary: [
+      "The Chinese Painting Club focuses on traditional Chinese brush and ink painting, including brushwork, ink tones and composition.",
+      "中国画社以传统水墨画为主题，关注笔法、墨色和构图。",
+    ],
     english:
       "Work from a small subject like bamboo or a branch. Try different ink concentrations and see where leaving the paper blank improves the composition.",
     chinese:

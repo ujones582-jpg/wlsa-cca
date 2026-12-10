@@ -22,12 +22,17 @@ const labels = {
   ],
   campus303: ["303 Campus", "303 校区"],
   campus299: ["299 Campus", "299 校区"],
-  crossroad: ["Qinggang Road", "青岗路"],
-  road: ["Tongji Road", "同济路"],
   mapCaption: [
-    "Simplified campus layout. Club and room placements shown here are examples.",
-    "校园示意图。图中的社团分布和房间号均为示例。",
+    "Room assignments below are examples.",
+    "下方房间安排均为示例。",
   ],
+  mapAlt: [
+    "WLSA’s full CCA fair map of the 303 and 299 campuses",
+    "WLSA 社团招新全图，包含 303 校区和 299 校区",
+  ],
+  mapFullSize: ["Full-size map", "查看原尺寸地图"],
+  mapBuildings: ["Buildings", "楼栋"],
+  ballNumber: ["Ball", "号码球"],
   lotteryTitle: ["Club lottery", "社团抽签"],
   lotteryIntro: [
     "Not sure where to start? Draw a slip from the club list and see what comes out.",
@@ -87,6 +92,9 @@ function updateLanguageControls() {
   });
   document.querySelectorAll("[data-aria-label]").forEach((node) => {
     node.setAttribute("aria-label", label(node.dataset.ariaLabel));
+  });
+  document.querySelectorAll("[data-alt-label]").forEach((node) => {
+    node.alt = label(node.dataset.altLabel);
   });
   document.querySelector("#search").placeholder = label("searchHint");
   document.querySelector('meta[name="description"]').content =

@@ -63,6 +63,7 @@ function syncFacetFromUrl(isClubLink) {
     else link.removeAttribute("aria-current");
   }
   if (!isClubLink) document.title = facetTitle();
+  if (chosen === "lottery") loadLotteryScene();
   if (changed && !isClubLink && route === chosen) {
     window.scrollTo({ top: 0, behavior: "instant" });
     facetPanels.get(chosen).querySelector("h1").focus({ preventScroll: true });
@@ -92,11 +93,15 @@ function renderMap() {
       0,
     );
     marker.setAttribute("aria-expanded", String(number === buildingNumber));
-    marker.replaceChildren(
-      element("span", tr("Building ", "楼栋 "), "sr-only"),
-      element("strong", number),
-      element("span", tr(count + " samples", count + " 个示例")),
-    );
+    if (marker.classList.contains("map-pin")) {
+      marker.setAttribute("aria-label", tr("Building ", "楼栋 ") + number);
+      marker.replaceChildren(element("strong", number));
+    } else {
+      marker.replaceChildren(
+        element("strong", buildingName(number)),
+        element("span", tr(count + " samples", count + " 个示例")),
+      );
+    }
   }
 
   const title = element(
@@ -194,9 +199,37 @@ const spinButton = document.querySelector("#lottery-spin");
 const machine = document.querySelector("#lottery-machine");
 const lotteryPaper = document.querySelector("#lottery-paper");
 const lotteryStatus = document.querySelector("#lottery-status");
+const sceneMount = document.querySelector("#lottery-scene");
+const fallbackDrum = document.querySelector("#lottery-fallback");
+const sampleBallNumbers = [3, 7, 10, 12, 24, 31, 44, 52, 63, 76, 88, 101];
 let drawPile = [];
 let drawnClub;
 let drawing = false;
+let sceneRequested = false;
+let lotteryScene;
+let latestBallNumbers;
+
+function showLotteryScene(available) {
+  if (available && drawing) return;
+  sceneMount.hidden = !available;
+  fallbackDrum.hidden = available;
+}
+
+async function loadLotteryScene() {
+  if (sceneRequested) return;
+  sceneRequested = true;
+  try {
+    const { createLotteryScene } = await import("./lottery-3d.js");
+    lotteryScene = createLotteryScene(
+      sceneMount,
+      sampleBallNumbers,
+      showLotteryScene,
+    );
+    if (drawnClub && !drawing) lotteryScene?.spin(latestBallNumbers, 0);
+  } catch {
+    // The inline drum still works if the device cannot render WebGL.
+  }
+}
 
 function renderLottery() {
   spinButton.textContent = label(
@@ -207,6 +240,7 @@ function renderLottery() {
   if (!drawnClub || drawing) return;
   const name = clubName(drawnClub);
   document.querySelector("#lottery-name").textContent = name;
+  document.querySelector("#lottery-ball-number").textContent = drawnClub.number;
   document.querySelector("#lottery-category").textContent = categoryName(
     drawnClub.category,
   );
@@ -222,23 +256,37 @@ function renderLottery() {
 function spinLottery() {
   if (drawing) return;
   if (!drawPile.length) drawPile = [...schoolDirectory];
+  const index = Math.floor(Math.random() * drawPile.length);
+  const [winner] = drawPile.splice(index, 1);
+  const numbers = [
+    winner.number,
+    ...sampleBallNumbers.filter((n) => n !== winner.number),
+  ].slice(0, sampleBallNumbers.length);
+  latestBallNumbers = numbers;
   drawing = true;
   renderLottery();
   lotteryStatus.textContent = label("drawing");
   machine.classList.add("is-spinning");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.setTimeout(
-    () => {
-      const index = Math.floor(Math.random() * drawPile.length);
-      [drawnClub] = drawPile.splice(index, 1);
-      drawing = false;
-      machine.classList.remove("is-spinning");
-      renderLottery();
-      lotteryStatus.textContent =
-        tr("You drew ", "抽到的社团：") + clubName(drawnClub);
-    },
-    reduced ? 0 : 860,
-  );
+  const usingScene = lotteryScene?.available;
+  const duration = reduced ? 0 : usingScene ? 1650 : 860;
+  // Keep the fallback's exterior numbers in step with the chosen ball.
+  fallbackDrum.querySelectorAll("[data-ball]").forEach((ball, i) => {
+    ball.textContent = numbers[i];
+  });
+  lotteryScene?.spin(numbers, duration);
+  window.setTimeout(() => {
+    drawnClub = winner;
+    drawing = false;
+    machine.classList.remove("is-spinning");
+    if (lotteryScene?.available && sceneMount.hidden) {
+      showLotteryScene(true);
+      if (!usingScene) lotteryScene.spin(numbers, 0);
+    }
+    renderLottery();
+    lotteryStatus.textContent =
+      tr("You drew ", "抽到的社团：") + clubName(drawnClub);
+  }, duration);
 }
 
 function initializeFacets() {

@@ -520,19 +520,25 @@ function profileSchedule(club) {
 }
 
 function renderDirectoryProfile(club, idea) {
+  const description =
+    clubDescription(club) || (idea?.summary && tr(...idea.summary));
+  if (description) {
+    const about = element("section", undefined, "profile-about");
+    about.append(
+      element("h3", tr("About the club", "社团简介")),
+      element("p", description, "profile-prose"),
+    );
+    dialogContent.append(about);
+  }
   dialogContent.append(profileSchedule(club));
-  if (!club.description && !idea) return;
-
-  const story = element("div", undefined, "profile-story");
-  if (idea) story.append(element("h3", tr("Meeting idea", "活动建议")));
-  story.append(
-    element(
-      "p",
-      idea ? tr(idea.english, idea.chinese) : clubDescription(club),
-      "profile-prose",
-    ),
-  );
-  dialogContent.append(story);
+  if (idea) {
+    const story = element("section", undefined, "profile-story");
+    story.append(
+      element("h3", tr("Meeting idea", "活动建议")),
+      element("p", tr(idea.english, idea.chinese), "profile-prose"),
+    );
+    dialogContent.append(story);
+  }
 }
 
 function renderClub(club) {
@@ -588,38 +594,12 @@ function renderClub(club) {
       element("p", tr(club.goodFor, club.chineseGoodFor)),
     );
   }
-  if (club.number) {
-    const joining = element("section", undefined, "profile-join");
-    const nextStep = element(
-      "p",
-      tr(
-        "Ask your form tutor or Student Life when and where the club meets and how to sign up.",
-        "请向班主任或学生事务部门了解活动时间、地点和报名方式。",
-      ),
-    );
-    const info = element("a", tr("WLSA’s CCA page", "WLSA 社团活动页面"));
-    info.href = "https://www.wlsash.org.cn/campus-life/cca";
-    joining.append(
-      element("h3", tr("How to join", "如何加入")),
-      nextStep,
-      info,
-    );
-    dialogContent.append(joining);
-  }
   const actions = element("div", undefined, "dialog-actions");
   const save = element("button", undefined, "dialog-save");
   save.dataset.dialogSave = club.id;
   saveLabel(save, club);
-  const copy = element(
-    "button",
-    tr("Copy profile link", "复制社团链接"),
-    "dialog-copy",
-  );
-  copy.dataset.copy = club.id;
-  const status = element("p", "", "copy-status");
-  status.setAttribute("role", "status");
-  actions.append(save, copy);
-  dialogContent.append(actions, status);
+  actions.append(save);
+  dialogContent.append(actions);
 }
 
 function openClub(club) {
@@ -702,21 +682,6 @@ dialog.addEventListener("click", async (event) => {
       byId.get(save.dataset.dialogSave),
       save.getAttribute("aria-pressed") !== "true",
     );
-  const copy = event.target.closest("[data-copy]");
-  if (copy) {
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(location.href);
-      copied = true;
-    } catch {
-      // If clipboard access is unavailable, show how to copy the same URL.
-    }
-    if (dialog.open && dialog.dataset.clubId === copy.dataset.copy) {
-      dialog.querySelector(".copy-status").textContent = copied
-        ? tr("Profile link copied.", "已复制社团链接。")
-        : tr("Copy the URL from your address bar.", "请从地址栏复制链接。");
-    }
-  }
   if (event.target === dialog || event.target.closest(".dialog-close"))
     dialog.close();
 });

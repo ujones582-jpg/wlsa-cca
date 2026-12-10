@@ -538,22 +538,6 @@ html[lang="zh-CN"] .hero-description {
 .dialog-actions .dialog-save[aria-pressed="false"]:hover {
   background: var(--soft);
 }
-.dialog-actions .dialog-copy {
-  border-color: transparent;
-  color: var(--navy);
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.dialog-actions .dialog-copy:hover {
-  background: var(--soft);
-}
-.copy-status {
-  font-size: 13px;
-  color: var(--muted);
-  min-height: 1.3em;
-  margin: 9px 0 0;
-}
 .footer {
   padding-block: 23px 32px;
   display: flex;
@@ -784,19 +768,13 @@ html[lang="zh-CN"] .hero-description {
   margin: 0;
   line-height: 1.58;
 }
-.profile-join {
-  margin-block-start: 17px;
-  padding-block-start: 10px;
-  border-block-start: 1px solid var(--line);
+.profile-about {
+  margin-block-end: 14px;
 }
-.profile-join h3 {
+.profile-about h3 {
   margin: 0 0 3px;
   color: var(--navy);
 }
-.profile-join p {
-  margin: 0 0 3px;
-}
-.profile-join a,
 .club-link-notice a {
   color: var(--blue);
 }
@@ -810,7 +788,7 @@ html[lang="zh-CN"] .hero-description {
 .club-link-notice p {
   margin: 0 0 4px;
 }
-.profile-join + .dialog-actions {
+#dialog-content .dialog-actions {
   align-items: center;
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -855,11 +833,6 @@ html[lang="zh-CN"] .hero-description {
     padding-block: 13px calc(24px + env(safe-area-inset-bottom));
   }
 }
-#club-dialog .copy-status:empty {
-  min-height: 0;
-  margin: 0;
-}
-
 #subject-index {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
