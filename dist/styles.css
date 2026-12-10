@@ -93,33 +93,50 @@ h2 {
   margin: 0;
 }
 .header {
-  height: 74px;
-  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 20px;
+  height: 74px;
   padding: 0 max(28px, calc((100% - 1160px) / 2));
-  background: white;
-  position: relative;
-  z-index: 3;
+  border-bottom: 1px solid #ffffff30;
+  background: linear-gradient(105deg, var(--navy) 45%, var(--blue));
+  color: var(--paper);
 }
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  color: inherit;
   text-decoration: none;
-  color: var(--navy);
   white-space: nowrap;
 }
-.brand strong {
-  font-size: 22px;
-  letter-spacing: -0.03em;
+.brand-mark {
+  display: block;
+  width: clamp(102px, 12vw, 136px);
+  height: auto;
+  /* White is the supplied image's background. Screen blends it into the bar. */
+  filter: grayscale(1) invert(1) brightness(1.42);
+  mix-blend-mode: screen;
 }
 .brand span {
-  font-size: 16px;
-  border-left: 1px solid var(--navy);
-  padding-left: 10px;
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid #adc9ed;
+  font-size: 15px;
+  font-weight: 650;
+}
+.header .brand:focus-visible {
+  outline-color: #c6defc;
+}
+@media (forced-colors: active) {
+  .brand-mark {
+    filter: none;
+    mix-blend-mode: normal;
+  }
 }
 .header-tools,
 .dialog-tools {
@@ -144,22 +161,19 @@ h2 {
 .language-switch:hover {
   background: var(--pale-blue);
 }
+.header .language-switch,
 .dialog-tools .language-switch {
   border-color: #7998c4;
   color: #ebf3ff;
 }
+.header .language-switch:hover,
 .dialog-tools .language-switch:hover {
   background: #ffffff20;
 }
+.header .language-switch:focus-visible,
 .dialog-tools .language-switch:focus-visible {
   outline-color: #b1cdf9;
   outline-offset: -3px;
-}
-.school-name {
-  margin: 0;
-  text-align: end;
-  color: var(--muted);
-  font: 400 15px/1.3 var(--text);
 }
 .footer a:hover {
   text-decoration: underline;
@@ -932,13 +946,6 @@ html[lang="zh-CN"] .hero-description {
     max-inline-size: 10em;
     font-size: 14px;
     line-height: 1.35;
-  }
-  .header-tools {
-    gap: 7px;
-  }
-  .school-name {
-    max-width: 126px;
-    font-size: 13px;
   }
   #subject-index button {
     min-height: 47px;

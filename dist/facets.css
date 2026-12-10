@@ -2,7 +2,7 @@
   grid-area: nav;
   display: flex;
   justify-self: center;
-  background: linear-gradient(105deg, var(--navy), var(--blue));
+  align-self: stretch;
 }
 .header:has(.facet-nav:not([hidden])) {
   display: grid;
@@ -30,12 +30,15 @@
   background: #ffffff18;
 }
 .facet-nav a[aria-current] {
-  background: #ffffff26;
+  background: var(--blue);
   border-bottom-color: #c6defc;
 }
 .facet-nav a:focus-visible {
   outline-color: #c6defc;
   outline-offset: -4px;
+}
+main > [data-facet] {
+  scroll-margin-block-start: 104px;
 }
 .facet-page {
   min-height: min(540px, 75vh);
@@ -441,7 +444,7 @@ html[lang="zh-CN"] .facet-lead h1 {
   .facet-nav {
     width: 100%;
     justify-self: stretch;
-    margin-block-end: 5px;
+    border-top: 1px solid #ffffff24;
   }
   .facet-nav a {
     flex: 1;
@@ -457,10 +460,5 @@ html[lang="zh-CN"] .facet-lead h1 {
   }
   .lottery-drum {
     width: min(60%, 176px);
-  }
-}
-@media (max-width: 380px) {
-  .header .school-name {
-    display: none;
   }
 }

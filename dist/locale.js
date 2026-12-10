@@ -50,7 +50,6 @@ const labels = {
   skip: ["Skip to content", "跳到正文"],
   home: ["WLSA Clubs home", "WLSA 社团首页"],
   clubs: ["Clubs", "社团"],
-  schoolName: ["WLSA Shanghai Academy", "WLSA 上海学校"],
   heroTitle: ["The club\nbook", "社团\n手册"],
   heroDescription: [
     "Find a club by name, interest or activity day.",
