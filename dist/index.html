@@ -377,69 +377,62 @@
         </header>
         <div class="announcement-layout">
           <aside class="announcement-sidebar">
-            <section
-              class="announcement-filter"
-              aria-labelledby="notice-filter-title"
-            >
-              <h2 id="notice-filter-title" data-label="noticeFilter">
-                Filter notices
-              </h2>
-              <details id="notice-chooser">
-                <summary id="notice-chooser-label">All clubs</summary>
-                <div class="notice-chooser-body">
-                  <label for="notice-club-search" data-label="noticeClubSearch"
-                    >Find a club</label
-                  >
-                  <input
-                    type="search"
-                    id="notice-club-search"
-                    placeholder="Club name"
-                  />
-                  <div
-                    class="notice-club-options"
-                    id="notice-club-options"
-                    role="group"
-                    aria-label="Clubs"
-                    data-aria-label="clubs"
-                  ></div>
-                </div>
-              </details>
-              <div
-                id="notice-selected-clubs"
-                class="notice-selected-clubs"
-                hidden
-              ></div>
-              <label class="notice-school-toggle">
-                <input type="checkbox" id="notice-school" checked />
-                <span data-label="noticeIncludeSchool"
-                  >Include school-wide notices</span
+            <details class="announcement-filter" id="notice-chooser">
+              <summary id="notice-chooser-summary">
+                <span>
+                  <strong data-label="noticeFilter">Filter notices</strong>
+                  <span id="notice-chooser-label">All clubs</span>
+                </span>
+              </summary>
+              <div class="notice-chooser-body">
+                <label for="notice-club-search" data-label="noticeClubSearch"
+                  >Find a club</label
                 >
-              </label>
-              <div class="notice-filter-actions">
-                <button
-                  type="button"
-                  id="notice-use-saved"
-                  data-label="noticeUseSaved"
-                >
-                  Use saved clubs
-                </button>
-                <button
-                  type="button"
-                  id="notice-reset"
-                  data-label="noticeReset"
+                <input
+                  type="search"
+                  id="notice-club-search"
+                  placeholder="Club name"
+                />
+                <div
+                  class="notice-club-options"
+                  id="notice-club-options"
+                  role="group"
+                  aria-label="Clubs"
+                  data-aria-label="clubs"
+                ></div>
+                <div
+                  id="notice-selected-clubs"
+                  class="notice-selected-clubs"
                   hidden
-                >
-                  Show all notices
-                </button>
+                ></div>
+                <label class="notice-school-toggle">
+                  <input type="checkbox" id="notice-school" checked />
+                  <span data-label="noticeIncludeSchool"
+                    >Include school-wide notices</span
+                  >
+                </label>
+                <div class="notice-filter-actions">
+                  <button
+                    type="button"
+                    id="notice-use-saved"
+                    data-label="noticeUseSaved"
+                  >
+                    Use saved clubs
+                  </button>
+                  <button
+                    type="button"
+                    id="notice-reset"
+                    data-label="noticeReset"
+                    hidden
+                  >
+                    Show all notices
+                  </button>
+                </div>
               </div>
-            </section>
-            <details
-              class="announcement-trending"
-              id="notice-trending"
-              open
-            >
+            </details>
+            <details class="announcement-trending" id="notice-trending" open>
               <summary>
-                <h2 data-label="noticeTrending">Trending</h2>
+                <strong data-label="noticeTrending">Trending</strong>
               </summary>
               <ul id="notice-trending-items"></ul>
             </details>

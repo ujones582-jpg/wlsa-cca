@@ -7,12 +7,18 @@ const sampleNotices = [
     title: ["A‑Level mock exams", "A‑Level 模考期间社团安排"],
     body: [
       [
-        "CCA participation for A-Level students is suspended from the week of 14 December due to mock exams. The school will announce when they can resume.",
-        "Sino Global (SG) students continue their CCAs as scheduled during the mock exams.",
+        [
+          "A-Level students",
+          "CCAs are paused from the week of 14 December because of mock exams. The school will announce when activities resume.",
+        ],
+        ["Sino Global (SG) students", "CCAs continue as scheduled."],
       ],
       [
-        "自 12 月 14 日当周起，A-Level 学生因模考暂停参加社团活动，恢复时间另行通知。",
-        "模考期间，Sino Global（SG）学生的社团活动照常进行。",
+        [
+          "A-Level 学生",
+          "自 12 月 14 日当周起，因模考暂停参加社团活动，恢复时间另行通知。",
+        ],
+        ["Sino Global（SG）学生", "模考期间，社团活动照常进行。"],
       ],
     ],
   },
@@ -23,18 +29,30 @@ const sampleNotices = [
     title: ["Winter break CCA schedule", "冬假及社团活动调整"],
     body: [
       [
-        "Winter break runs from 24 to 27 December. Afternoon CCAs on Wednesday 23 December and Thursday 24 December are canceled for all students.",
-        "Students may leave at 3:45 p.m. on Wednesday, when the final lesson ends.",
+        "Winter break runs from 24 to 27 December.",
+        [
+          "Wednesday 23 December",
+          "Afternoon CCAs are canceled for all students. Students may leave at 3:45 p.m. when the final lesson ends.",
+        ],
+        [
+          "Thursday 24 December",
+          "Afternoon CCAs are canceled for all students.",
+        ],
       ],
       [
-        "冬假为 12 月 24 日至 27 日。12 月 23 日（周三）和 12 月 24 日（周四）下午，全体学生的社团活动取消。",
-        "周三最后一节课结束后，学生可于下午 3:45 离校。",
+        "冬假为 12 月 24 日至 27 日。",
+        [
+          "12 月 23 日（周三）",
+          "全体学生下午的社团活动取消。最后一节课结束后，学生可于下午 3:45 离校。",
+        ],
+        ["12 月 24 日（周四）", "全体学生下午的社团活动取消。"],
       ],
     ],
   },
   {
     id: "band-score",
     club: "cca-31",
+    initials: ["WB", "乐"],
     date: "2026-12-12",
     priority: 3,
     title: [
@@ -55,6 +73,7 @@ const sampleNotices = [
   {
     id: "painting-ink",
     club: "cca-8",
+    initials: ["CP", "画"],
     date: "2026-12-11",
     title: ["Bring one ink study on Monday", "周一请带一张水墨习作"],
     body: [
@@ -69,6 +88,7 @@ const sampleNotices = [
   {
     id: "chess-review",
     club: "cca-3",
+    initials: ["CC", "棋"],
     date: "2026-12-11",
     title: ["Monday game review", "周一棋局复盘"],
     body: [
@@ -83,6 +103,7 @@ const sampleNotices = [
   {
     id: "mun-drafts",
     club: "cca-63",
+    initials: ["MU", "模"],
     date: "2026-12-10",
     title: ["Position paper draft review", "立场文件初稿互评"],
     body: [
@@ -97,7 +118,7 @@ const sampleNotices = [
 ];
 
 const noticeFeed = document.querySelector("#notice-feed");
-const noticeChooser = document.querySelector("#notice-chooser");
+const noticeChooserSummary = document.querySelector("#notice-chooser-summary");
 const noticeChooserLabel = document.querySelector("#notice-chooser-label");
 const noticeSearch = document.querySelector("#notice-club-search");
 const noticeOptions = document.querySelector("#notice-club-options");
@@ -129,13 +150,39 @@ function announcementArticle(item, formatter) {
   post.id = "notice-" + item.id;
   post.tabIndex = -1;
   const meta = element("div", undefined, "notice-meta");
+  const avatar = element(
+    "span",
+    tr(...(item.initials || ["SL", "学"])),
+    "notice-avatar",
+  );
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.classList.toggle("notice-avatar-school", !item.club);
+  const sender = element(
+    "strong",
+    item.club ? announcementSource(item) : tr("Student Life", "学生活动组"),
+    "notice-sender",
+  );
+  const byline = element("div", undefined, "notice-byline");
   const posted = element("time", formatter.format(new Date(item.date)));
   posted.dateTime = item.date;
-  meta.append(element("span", announcementSource(item)), posted);
+  if (!item.club) byline.append(element("span", announcementSource(item)));
+  byline.append(posted);
+  meta.append(avatar, sender, byline);
   const banner = element("h3", tr(...item.title), "notice-banner");
+  banner.id = post.id + "-title";
+  post.setAttribute("aria-labelledby", banner.id);
   banner.classList.toggle("notice-banner-school", !item.club);
   const body = element("div", undefined, "notice-body");
-  for (const paragraph of tr(...item.body)) body.append(element("p", paragraph));
+  for (const paragraph of tr(...item.body)) {
+    if (typeof paragraph === "string") {
+      body.append(element("p", paragraph));
+    } else {
+      const [heading, text] = paragraph;
+      const detail = element("p", undefined, "notice-detail");
+      detail.append(element("strong", heading), text);
+      body.append(detail);
+    }
+  }
   if (item.club) {
     const club = element(
       "a",
@@ -157,7 +204,9 @@ function renderAnnouncementSelections() {
         count + (count === 1 ? " club selected" : " clubs selected"),
         "已选 " + count + " 个社团",
       )
-    : tr("All clubs", "全部社团");
+    : noticeSchool.checked
+      ? tr("All clubs", "全部社团")
+      : tr("Club notices only", "仅社团公告");
   noticeSelected.hidden = count === 0;
   noticeSelected.replaceChildren();
   for (const id of announcementClubs) {
@@ -308,7 +357,7 @@ function initializeAnnouncements() {
     announcementClubs.delete(remove.dataset.removeClub);
     updateAnnouncementFilters();
     renderAnnouncementOptions();
-    noticeChooserLabel.focus();
+    noticeChooserSummary.focus();
   });
   noticeSchool.addEventListener("change", updateAnnouncementFilters);
   noticeUseSaved.addEventListener("click", () => {
@@ -324,7 +373,7 @@ function initializeAnnouncements() {
     noticeSearch.value = "";
     updateAnnouncementFilters();
     renderAnnouncementOptions();
-    noticeChooserLabel.focus();
+    noticeChooserSummary.focus();
   });
   noticeTrendingItems.addEventListener("click", (event) => {
     const link = event.target.closest("a");
