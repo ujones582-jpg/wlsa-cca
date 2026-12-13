@@ -44,7 +44,7 @@ function clubDescription(club) {
 
 function inCollection(club) {
   if (collection === "saved") return saved.has(club.id);
-  return collection === "school" ? Boolean(club.number) : !club.source;
+  return Boolean(club.number);
 }
 
 const batchSize = 15;
@@ -692,8 +692,7 @@ dialog.addEventListener("close", () => {
   if (location.hash === "#club/" + dialog.dataset.clubId) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
     else {
-      const club = byId.get(dialog.dataset.clubId);
-      chooseCollection(club.source ? "school" : "examples");
+      chooseCollection("school");
       history.replaceState(null, "", "#explore");
     }
   }
@@ -762,7 +761,7 @@ localizeFilters();
 document.title = label("pageTitle");
 const initialClub =
   location.hash.startsWith("#club/") && byId.get(location.hash.slice(6));
-chooseCollection(initialClub && !initialClub.source ? "examples" : "school");
+chooseCollection("school");
 if (initialClub) {
   const index = clubs.filter(inCollection).indexOf(initialClub);
   if (index >= shown) {

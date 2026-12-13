@@ -72,7 +72,6 @@ const labels = {
   dayFilter: ["Filter by activity day", "按活动日筛选"],
   collectionFilter: ["Directory collection", "社团列表"],
   school: ["School listings", "学校社团"],
-  examples: ["Example ideas", "示例创意"],
   saved: ["Saved", "已收藏"],
   subjectFilter: ["Filter clubs by subject", "按兴趣类别筛选社团"],
   close: ["Close profile", "关闭社团详情"],
