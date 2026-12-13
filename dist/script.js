@@ -599,6 +599,15 @@ function renderClub(club) {
   save.dataset.dialogSave = club.id;
   saveLabel(save, club);
   actions.append(save);
+  if (club.number) {
+    const notices = element(
+      "a",
+      tr("Announcements", "社团公告"),
+      "dialog-notices",
+    );
+    notices.href = announcementsHref([club.id]);
+    actions.append(notices);
+  }
   dialogContent.append(actions);
 }
 
@@ -736,6 +745,7 @@ function applyLanguage() {
   document.title = facetTitle();
   renderMap();
   renderLottery();
+  if (activeFacet === "announcements") renderAnnouncements();
   render();
   if (dialog.open) {
     const position = dialog.scrollTop;
@@ -772,4 +782,5 @@ if (initialClub) {
 directoryControls.hidden = false;
 document.querySelector("#directory-fallback").hidden = true;
 initializeFacets();
+initializeAnnouncements();
 syncProfileFromUrl();

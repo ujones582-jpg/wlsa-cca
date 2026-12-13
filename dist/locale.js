@@ -15,6 +15,18 @@ const labels = {
   overview: ["Overview", "总览"],
   maps: ["Maps", "地图"],
   lottery: ["Lottery", "抽签"],
+  announcements: ["Announcements", "公告"],
+  announcementDemo: [
+    "Sample notices for the school presentation.",
+    "以下为学校演示用的示例公告。",
+  ],
+  noticeFilter: ["Filter notices", "筛选公告"],
+  noticeClubSearch: ["Find a club", "查找社团"],
+  noticeIncludeSchool: ["Include school-wide notices", "显示全校通知"],
+  noticeUseSaved: ["Use saved clubs", "查看已收藏的社团"],
+  noticeReset: ["Show all notices", "显示全部公告"],
+  noticeTrending: ["Trending", "重点公告"],
+  noticeLatest: ["Latest notices", "最新公告"],
   mapTitle: ["Campus map", "校园地图"],
   mapIntro: [
     "Start with Building 9 or 3, then choose a floor to see its rooms.",

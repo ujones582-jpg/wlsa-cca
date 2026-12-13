@@ -39,15 +39,17 @@ const facetNav = document.querySelector(".facet-nav");
 let activeFacet = "overview";
 
 function facetTitle() {
-  return activeFacet === "overview"
-    ? label("pageTitle")
-    : label(activeFacet === "maps" ? "mapTitle" : "lotteryTitle") +
-        " | " +
-        label("footer");
+  if (activeFacet === "overview") return label("pageTitle");
+  const titleKey = {
+    maps: "mapTitle",
+    lottery: "lotteryTitle",
+    announcements: "announcements",
+  };
+  return label(titleKey[activeFacet]) + " | " + label("footer");
 }
 
 function syncFacetFromUrl(isClubLink) {
-  const route = location.hash.slice(1);
+  const route = location.hash.slice(1).split("?")[0];
   const next = isClubLink ? history.state?.clubFacet : route;
   const chosen = facetPanels.has(next)
     ? next
@@ -68,6 +70,8 @@ function syncFacetFromUrl(isClubLink) {
     window.scrollTo({ top: 0, behavior: "instant" });
     facetPanels.get(chosen).querySelector("h1").focus({ preventScroll: true });
   }
+  if (chosen === "announcements" && route === chosen)
+    syncAnnouncementsFromUrl();
 }
 
 const mapPage = facetPanels.get("maps");

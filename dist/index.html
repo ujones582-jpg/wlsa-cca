@@ -13,11 +13,13 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="facets.css" />
+    <link rel="stylesheet" href="announcements.css" />
     <script src="directory.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="profile-ideas.js" defer></script>
     <script src="locale.js" defer></script>
     <script src="facets.js" defer></script>
+    <script src="announcements.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -61,6 +63,12 @@
           data-label="overview"
           aria-current="page"
           >Overview</a
+        >
+        <a
+          href="#announcements"
+          data-facet-link="announcements"
+          data-label="announcements"
+          >Announcements</a
         >
         <a href="#maps" data-facet-link="maps" data-label="maps">Maps</a>
         <a href="#lottery" data-facet-link="lottery" data-label="lottery"
@@ -350,6 +358,102 @@
               >
             </div>
           </div>
+        </div>
+      </section>
+      <section
+        class="facet-page wrap"
+        id="announcements"
+        data-facet="announcements"
+        aria-labelledby="announcements-title"
+        hidden
+      >
+        <header class="facet-lead announcement-lead">
+          <h1 id="announcements-title" tabindex="-1" data-label="announcements">
+            Announcements
+          </h1>
+          <p class="announcement-demo" data-label="announcementDemo">
+            Sample notices for the school presentation.
+          </p>
+        </header>
+        <div class="announcement-layout">
+          <aside class="announcement-sidebar">
+            <section
+              class="announcement-filter"
+              aria-labelledby="notice-filter-title"
+            >
+              <h2 id="notice-filter-title" data-label="noticeFilter">
+                Filter notices
+              </h2>
+              <details id="notice-chooser">
+                <summary id="notice-chooser-label">All clubs</summary>
+                <div class="notice-chooser-body">
+                  <label for="notice-club-search" data-label="noticeClubSearch"
+                    >Find a club</label
+                  >
+                  <input
+                    type="search"
+                    id="notice-club-search"
+                    placeholder="Club name"
+                  />
+                  <div
+                    class="notice-club-options"
+                    id="notice-club-options"
+                    role="group"
+                    aria-label="Clubs"
+                    data-aria-label="clubs"
+                  ></div>
+                </div>
+              </details>
+              <div
+                id="notice-selected-clubs"
+                class="notice-selected-clubs"
+                hidden
+              ></div>
+              <label class="notice-school-toggle">
+                <input type="checkbox" id="notice-school" checked />
+                <span data-label="noticeIncludeSchool"
+                  >Include school-wide notices</span
+                >
+              </label>
+              <div class="notice-filter-actions">
+                <button
+                  type="button"
+                  id="notice-use-saved"
+                  data-label="noticeUseSaved"
+                >
+                  Use saved clubs
+                </button>
+                <button
+                  type="button"
+                  id="notice-reset"
+                  data-label="noticeReset"
+                  hidden
+                >
+                  Show all notices
+                </button>
+              </div>
+            </section>
+            <section
+              class="announcement-trending"
+              id="notice-trending"
+              aria-labelledby="notice-trending-title"
+            >
+              <h2 id="notice-trending-title" data-label="noticeTrending">
+                Trending
+              </h2>
+              <ul id="notice-trending-items"></ul>
+            </section>
+          </aside>
+          <section aria-labelledby="notice-feed-title">
+            <div class="notice-index">
+              <h2 id="notice-feed-title" data-label="noticeLatest">
+                Latest notices
+              </h2>
+              <p id="notice-count" role="status"></p>
+            </div>
+            <p id="notice-no-club-posts" class="notice-empty" hidden></p>
+            <div id="notice-feed" class="notice-feed"></div>
+          </section>
         </div>
       </section>
       <dialog
