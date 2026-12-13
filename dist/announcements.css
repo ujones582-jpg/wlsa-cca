@@ -124,10 +124,20 @@
   padding-block-start: 8px;
   border-top: 3px solid var(--blue);
 }
+.announcement-trending summary {
+  min-height: 44px;
+  padding-block: 3px;
+  color: var(--navy);
+  cursor: pointer;
+}
+.announcement-trending summary h2 {
+  display: inline;
+  margin-inline-start: 4px;
+}
 .announcement-trending ul {
   list-style: none;
   padding: 0;
-  margin-block: 6px 0;
+  margin-block: 0;
 }
 .announcement-trending li + li {
   border-top: 1px solid var(--line);
@@ -169,26 +179,55 @@
   background: var(--pale-blue);
   color: var(--navy);
 }
+.notice-feed {
+  display: grid;
+  gap: clamp(1rem, 2.6vw, 1.75rem);
+  padding-block-start: clamp(0.75rem, 2vw, 1rem);
+}
 .notice-article {
-  padding: 18px 2px;
-  border-bottom: 1px solid var(--line);
+  --notice-inset: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
   scroll-margin-block-start: 14px;
 }
-.notice-article h3 {
-  margin: 4px 0 7px;
+.notice-banner {
+  display: grid;
+  align-items: center;
+  min-height: clamp(7rem, 12vw, 9rem);
+  margin: 0;
+  padding-block: clamp(0.9rem, 3vw, 1.75rem);
+  padding-inline: var(--notice-inset) clamp(2.25rem, 18%, 8rem);
+  background: linear-gradient(112deg, #d7e8fb 85%, #c3daf6 85%);
   color: var(--navy);
-  font-size: clamp(20px, 2.4vw, 27px);
-  line-height: 1.21;
+  font-family: var(--display);
+  font-size: clamp(1.95rem, 4.05vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
 }
-.notice-article p {
-  max-width: 69ch;
-  margin: 0 0 7px;
+.notice-banner-school {
+  min-height: clamp(8rem, 14vw, 11rem);
+  background: linear-gradient(112deg, var(--navy) 85%, var(--blue) 85%);
+  color: var(--paper);
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
+}
+.notice-body {
+  padding: clamp(1rem, 2.5vw, 1.45rem) var(--notice-inset);
+}
+.notice-body p {
+  max-width: 66ch;
+  margin: 0;
+  line-height: 1.55;
+}
+.notice-body p + p {
+  margin-block-start: 0.5em;
 }
 .notice-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 10px;
+  padding: 0.7rem var(--notice-inset);
   color: var(--muted);
   font-size: 14px;
 }
@@ -208,6 +247,9 @@
 .dialog-notices {
   padding-inline: 8px;
 }
+.notice-profile {
+  margin-block-end: -0.5rem;
+}
 
 @media (max-width: 780px) {
   .announcement-layout {
@@ -220,6 +262,9 @@
   }
   .announcement-lead {
     margin-block-end: 15px;
+  }
+  .announcement-trending {
+    padding-block-start: 2px;
   }
 }
 @media (max-width: 390px) {

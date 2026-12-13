@@ -4,7 +4,7 @@ const sampleNotices = [
     id: "a-level-mocks",
     date: "2026-12-13",
     priority: 1,
-    title: ["CCA during A-Level mock exams", "A-Level 模考期间的社团安排"],
+    title: ["A‑Level mock exams", "A‑Level 模考期间社团安排"],
     body: [
       [
         "CCA participation for A-Level students is suspended from the week of 14 December due to mock exams. The school will announce when they can resume.",
@@ -20,7 +20,7 @@ const sampleNotices = [
     id: "winter-break",
     date: "2026-12-13",
     priority: 2,
-    title: ["Winter break and CCA cancellations", "冬假及社团活动调整"],
+    title: ["Winter break CCA schedule", "冬假及社团活动调整"],
     body: [
       [
         "Winter break runs from 24 to 27 December. Afternoon CCAs on Wednesday 23 December and Thursday 24 December are canceled for all students.",
@@ -105,6 +105,7 @@ const noticeSelected = document.querySelector("#notice-selected-clubs");
 const noticeSchool = document.querySelector("#notice-school");
 const noticeUseSaved = document.querySelector("#notice-use-saved");
 const noticeReset = document.querySelector("#notice-reset");
+const noticeTrending = document.querySelector("#notice-trending");
 const noticeTrendingItems = document.querySelector("#notice-trending-items");
 let announcementClubs = new Set();
 
@@ -131,10 +132,10 @@ function announcementArticle(item, formatter) {
   const posted = element("time", formatter.format(new Date(item.date)));
   posted.dateTime = item.date;
   meta.append(element("span", announcementSource(item)), posted);
-  const title = element("h3", tr(...item.title));
-  post.append(meta, title);
-  for (const paragraph of tr(...item.body))
-    post.append(element("p", paragraph));
+  const banner = element("h3", tr(...item.title), "notice-banner");
+  banner.classList.toggle("notice-banner-school", !item.club);
+  const body = element("div", undefined, "notice-body");
+  for (const paragraph of tr(...item.body)) body.append(element("p", paragraph));
   if (item.club) {
     const club = element(
       "a",
@@ -143,8 +144,9 @@ function announcementArticle(item, formatter) {
     );
     club.href = "#club/" + item.club;
     club.dataset.open = item.club;
-    post.append(club);
+    body.append(club);
   }
+  post.append(meta, banner, body);
   return post;
 }
 
@@ -227,7 +229,7 @@ function renderAnnouncementFeed() {
       return row;
     }),
   );
-  document.querySelector("#notice-trending").hidden = !priority.length;
+  noticeTrending.hidden = !priority.length;
   renderAnnouncementSelections();
 }
 
@@ -289,6 +291,11 @@ function updateAnnouncementFilters() {
 }
 
 function initializeAnnouncements() {
+  const narrow = matchMedia("(max-width: 780px)");
+  noticeTrending.open = !narrow.matches;
+  narrow.addEventListener("change", ({ matches }) => {
+    noticeTrending.open = !matches;
+  });
   noticeSearch.addEventListener("input", renderAnnouncementOptions);
   noticeOptions.addEventListener("change", ({ target }) => {
     if (target.checked) announcementClubs.add(target.value);
