@@ -52,7 +52,6 @@ const sampleNotices = [
   {
     id: "band-score",
     club: "cca-31",
-    initials: ["WB", "乐"],
     date: "2026-12-12",
     priority: 3,
     title: [
@@ -73,7 +72,6 @@ const sampleNotices = [
   {
     id: "painting-ink",
     club: "cca-8",
-    initials: ["CP", "画"],
     date: "2026-12-11",
     title: ["Bring one ink study on Monday", "周一请带一张水墨习作"],
     body: [
@@ -88,7 +86,6 @@ const sampleNotices = [
   {
     id: "chess-review",
     club: "cca-3",
-    initials: ["CC", "棋"],
     date: "2026-12-11",
     title: ["Monday game review", "周一棋局复盘"],
     body: [
@@ -103,7 +100,6 @@ const sampleNotices = [
   {
     id: "mun-drafts",
     club: "cca-63",
-    initials: ["MU", "模"],
     date: "2026-12-10",
     title: ["Position paper draft review", "立场文件初稿互评"],
     body: [
@@ -116,6 +112,13 @@ const sampleNotices = [
     ],
   },
 ];
+
+const noticeClubIcons = {
+  "cca-3": "chess",
+  "cca-8": "ink-painting",
+  "cca-31": "band",
+  "cca-63": "model-un",
+};
 
 const noticeFeed = document.querySelector("#notice-feed");
 const noticeChooserSummary = document.querySelector("#notice-chooser-summary");
@@ -150,13 +153,12 @@ function announcementArticle(item, formatter) {
   post.id = "notice-" + item.id;
   post.tabIndex = -1;
   const meta = element("div", undefined, "notice-meta");
-  const avatar = element(
-    "span",
-    tr(...(item.initials || ["SL", "学"])),
-    "notice-avatar",
-  );
-  avatar.setAttribute("aria-hidden", "true");
-  avatar.classList.toggle("notice-avatar-school", !item.club);
+  const avatar = element("img", undefined, "notice-avatar");
+  const icon = noticeClubIcons[item.club] || "bulletin";
+  avatar.src = "assets/announcement-icons/" + icon + ".svg";
+  avatar.alt = "";
+  avatar.width = 38;
+  avatar.height = 38;
   const sender = element(
     "strong",
     item.club ? announcementSource(item) : tr("Student Life", "学生活动组"),

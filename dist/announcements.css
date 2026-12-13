@@ -250,21 +250,10 @@
   line-height: 1.25;
 }
 .notice-avatar {
-  display: grid;
   grid-row: span 2;
-  place-items: center;
   align-self: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 50%;
-  color: var(--navy);
-  background: #d7e8fb;
-  font-size: 0.875rem;
-  font-weight: 750;
-}
-.notice-avatar-school {
-  color: var(--paper);
-  background: var(--navy);
+  width: 2.375rem;
+  height: 2.375rem;
 }
 .notice-sender {
   align-self: end;
