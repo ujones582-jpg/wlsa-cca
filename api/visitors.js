@@ -1,5 +1,9 @@
+function isCount(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
 // Vercel serves this file at /api/visitors, outside the static dist/ folder.
-module.exports = async function visitors(req, res) {
+module.exports = async function getTrafficCounts(req, res) {
   function send(status, body) {
     res.statusCode = status;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -36,11 +40,11 @@ module.exports = async function visitors(req, res) {
     }
 
     const { data } = await response.json();
-    const count = data?.visitors;
-    if (!Number.isSafeInteger(count) || count < 0) {
+    const { visitors, pageviews } = data ?? {};
+    if (!isCount(visitors) || !isCount(pageviews)) {
       return send(502, { error: "analytics_unavailable" });
     }
-    return send(200, { visitors: count });
+    return send(200, { visitors, pageviews });
   } catch {
     return send(502, { error: "analytics_unavailable" });
   }

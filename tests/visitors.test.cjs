@@ -24,22 +24,23 @@ async function request(method = "GET") {
   return res;
 }
 
-test("GET queries the configured project and exposes only visitors", async (t) => {
+test("GET returns only visitors and pageviews from a single project query", async (t) => {
   const query = setup(t, async () =>
-    Response.json({ data: { visitors: 42, pageviews: 101 } }),
+    Response.json({ data: { visitors: 42, pageviews: 101, extra: "private" } }),
   );
   const res = await request();
+  assert.equal(query.mock.callCount(), 1);
   const [url, options] = query.mock.calls[0].arguments;
   assert.equal(url.href, "https://api.vercel.com/v1/query/web-analytics/visits/count?projectId=prj_clubs&teamId=team_school");
   assert.equal(options.headers.Authorization, "Bearer test-only");
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.body, { visitors: 42 });
+  assert.deepEqual(res.body, { visitors: 42, pageviews: 101 });
   assert.match(res.headers["Cache-Control"], /s-maxage=300/);
 });
 
-test("zero visitors is valid, and HEAD has no body", async (t) => {
-  setup(t, async () => Response.json({ data: { visitors: 0 } }));
-  assert.deepEqual((await request()).body, { visitors: 0 });
+test("zero counts are valid, and HEAD has no body", async (t) => {
+  setup(t, async () => Response.json({ data: { visitors: 0, pageviews: 0 } }));
+  assert.deepEqual((await request()).body, { visitors: 0, pageviews: 0 });
   const head = await request("HEAD");
   assert.equal(head.statusCode, 200);
   assert.equal(head.body, undefined);
@@ -63,7 +64,11 @@ test("upstream failures never become cached counts or expose upstream data", asy
     new Response("private details", { status: 403 }),
     new Response("invalid JSON"),
     Response.json({ data: { pageviews: 10 } }),
-    Response.json({ data: { visitors: -1 } }),
+    Response.json({ data: { visitors: 1 } }),
+    Response.json({ data: { visitors: -1, pageviews: 10 } }),
+    Response.json({ data: { visitors: 1, pageviews: -1 } }),
+    Response.json({ data: { visitors: 1, pageviews: "10" } }),
+    Response.json({ data: { visitors: 1, pageviews: 1.5 } }),
     new Error("connection lost"),
   ];
   setup(t, async () => {

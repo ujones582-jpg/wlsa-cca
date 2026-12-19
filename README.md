@@ -6,9 +6,9 @@ A student-built club directory for WLSA Shanghai Academy. The prototype runs as 
 
 From the repository root, run `python3 -m http.server 8000 --directory dist`, then open [the local site](http://localhost:8000).
 
-## Visitor count
+## Visitors and page views
 
-`GET /api/visitors` returns a JSON object such as `{"visitors":42}`. The number comes from the production site's [Vercel Web Analytics count](https://vercel.com/docs/analytics/web-analytics-api). Vercel resets visitor identifiers daily, so the same person may count again on another day. Successful responses are cached on Vercel for five minutes.
+`GET /api/visitors` returns a JSON object such as `{"visitors":42,"pageviews":101}`. Both counts come from the production site's [Vercel Web Analytics](https://vercel.com/docs/analytics/web-analytics-api). The `pageviews` count includes repeat views by the same visitor. Vercel resets visitor identifiers daily, so the same person may count again in `visitors` on another day. Vercel caches successful responses for five minutes.
 
 Keep Web Analytics enabled for `wlsa-cca`. Deploy from the repository root with `dist` as the output directory so Vercel can serve both `api/visitors.js` and the site. The tracking script in `dist/index.html` records page visits after deployment.
 
