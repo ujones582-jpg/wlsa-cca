@@ -19,6 +19,7 @@ for (const club of schoolDirectory) {
 const venueDefinitions = [
   {
     id: "football-303",
+    icon: "football",
     name: "303 Campus Football Field",
     x: 392,
     y: 846,
@@ -29,6 +30,7 @@ const venueDefinitions = [
   },
   {
     id: "track-303",
+    icon: "track",
     name: "303 Campus Field Track",
     x: 617,
     y: 850,
@@ -39,6 +41,7 @@ const venueDefinitions = [
   },
   {
     id: "pickleball-303",
+    icon: "pickleball",
     name: "303 Campus Pickleball Court",
     x: 123,
     y: 899,
@@ -49,6 +52,7 @@ const venueDefinitions = [
   },
   {
     id: "basketball-303",
+    icon: "basketball",
     name: "303 Campus Basketball Court",
     x: 609,
     y: 455,
@@ -56,6 +60,7 @@ const venueDefinitions = [
   },
   {
     id: "tennis-303",
+    icon: "tennis",
     name: "303 Campus Tennis Court",
     x: 454,
     y: 240,
@@ -67,6 +72,7 @@ const venueDefinitions = [
   },
   {
     id: "sports-hall",
+    icon: "sports-hall",
     name: "Sports Hall",
     x: 1602,
     y: 518,
@@ -74,6 +80,7 @@ const venueDefinitions = [
   },
   {
     id: "ensemble",
+    icon: "music",
     name: "Ensemble Practice Room",
     x: 1430,
     y: 716,
@@ -85,6 +92,7 @@ const venueDefinitions = [
   },
   {
     id: "purrpost",
+    icon: "cat",
     name: "299 Campus Cat House",
     x: 1917,
     y: 485,
@@ -95,6 +103,7 @@ const venueDefinitions = [
   },
   {
     id: "football-299",
+    icon: "football",
     name: "299 Campus Football Field",
     x: 2415,
     y: 1006,
@@ -102,11 +111,10 @@ const venueDefinitions = [
   },
 ];
 const venuesByName = new Map(
-  venueDefinitions.map((venue, index) => [
+  venueDefinitions.map((venue) => [
     venue.name,
     {
       ...venue,
-      marker: String.fromCharCode(65 + index),
       entries: [],
     },
   ]),
@@ -219,9 +227,20 @@ function syncMapFromUrl() {
   renderMap();
 }
 
+function venueIcon(venue) {
+  const icon = element("span", undefined, "map-venue-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.style.setProperty(
+    "--venue-icon",
+    'url("assets/venue-icons/' + venue.icon + '.svg")',
+  );
+  return icon;
+}
+
 function initializeVenueMarkers() {
   for (const venue of mapVenues.values()) {
-    const pin = element("button", venue.marker, "map-venue-pin");
+    const pin = element("button", undefined, "map-venue-pin");
+    pin.append(venueIcon(venue));
     pin.type = "button";
     pin.dataset.venue = venue.id;
     pin.style.left = (venue.x / 3043) * 100 + "%";
@@ -250,8 +269,8 @@ function renderMap() {
         ? tr(" (approximate location)", "（大致位置）")
         : "")
     : tr(
-        "Select a letter to find the venue’s clubs.",
-        "选择字母标记，查看场地的活动。",
+        "Select an activity icon to see its venue and clubs.",
+        "选择活动图标，查看场地和社团。",
       );
   for (const button of mapLayerButtons) {
     button.setAttribute(
@@ -273,8 +292,10 @@ function renderMap() {
     );
     pin.title = pin.getAttribute("aria-label");
     shortcut.setAttribute("aria-pressed", selected);
+    const key = element("span", undefined, "map-venue-key");
+    key.append(venueIcon(venue));
     shortcut.replaceChildren(
-      element("span", venue.marker, "map-venue-key"),
+      key,
       element(
         "strong",
         name.replace(" Campus ", " ") +
