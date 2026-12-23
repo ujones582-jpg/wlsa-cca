@@ -29,21 +29,21 @@ const labels = {
   noticeLatest: ["Latest notices", "最新公告"],
   mapTitle: ["Campus map", "校园地图"],
   mapIntro: [
-    "Start with Building 9 or 3, then choose a floor to see its rooms.",
-    "从 9 号楼或 3 号楼开始，选择楼层查看房间。",
+    "Choose a building or venue to see its clubs and meeting rooms.",
+    "选择楼栋或场地，查看社团和活动教室。",
   ],
   campus303: ["303 Campus", "303 校区"],
   campus299: ["299 Campus", "299 校区"],
   mapCaption: [
-    "Room assignments below are examples.",
-    "下方房间安排均为示例。",
+    "2026–27 Semester 1 CCA timetable",
+    "2026–27 学年第一学期社团课表",
   ],
   mapAlt: [
     "WLSA’s campus map of the 303 and 299 campuses",
     "WLSA 校园地图，包含 303 校区和 299 校区",
   ],
   mapFullSize: ["Full campus map (PDF)", "查看完整校园地图（PDF）"],
-  mapBuildings: ["Buildings", "楼栋"],
+  mapBuildings: ["Buildings and venues", "楼栋和场地"],
   ballNumber: ["Ball", "号码球"],
   lotteryTitle: ["Club lottery", "社团抽签"],
   lotteryIntro: [

@@ -1,33 +1,18 @@
-// The roster supplies club names and days. All floor and room placements here
-// are walkthrough examples until Student Life supplies a room roster.
-const campusExamples = {
-  9: {
-    campus: "campus303",
-    floors: {
-      2: [
-        ["201", "cca-3"],
-        ["203", "cca-24"],
-      ],
-      3: [
-        ["302", "cca-8"],
-        ["306", "cca-10"],
-      ],
-    },
-  },
-  3: {
-    campus: "campus299",
-    floors: {
-      3: [
-        ["301", "cca-7"],
-        ["305", "cca-63"],
-      ],
-      4: [
-        ["401", "cca-1"],
-        ["404", "cca-31"],
-      ],
-    },
-  },
-};
+// Build the room index directly from the final timetable.
+const campusLocations = new Map();
+for (const club of schoolDirectory) {
+  for (const meeting of club.meetings) {
+    for (const location of meeting.locations) {
+      const building = location.building || "venues";
+      const floor = location.floor || "venue";
+      if (!campusLocations.has(building))
+        campusLocations.set(building, new Map());
+      const floors = campusLocations.get(building);
+      if (!floors.has(floor)) floors.set(floor, []);
+      floors.get(floor).push({ club, meeting, location });
+    }
+  }
+}
 
 const facetPanels = new Map(
   [...document.querySelectorAll("[data-facet]")].map((page) => [
@@ -72,6 +57,7 @@ function syncFacetFromUrl(isClubLink) {
   }
   if (chosen === "announcements" && route === chosen)
     syncAnnouncementsFromUrl();
+  if (chosen === "maps" && route === chosen) syncMapFromUrl();
 }
 
 const mapPage = facetPanels.get("maps");
@@ -81,29 +67,50 @@ let buildingNumber = "";
 let floorNumber = "";
 
 function buildingName(number) {
-  return tr("Building " + number, number + " 号楼");
+  return number === "venues"
+    ? tr("Other venues", "其他场地")
+    : tr("Building " + number, number + " 号楼");
 }
 
 function floorName(number) {
-  return tr("Floor " + number, number + " 楼");
+  return number === "venue"
+    ? tr("Named venues", "场地")
+    : tr("Floor " + number, number + " 楼");
+}
+
+function mapHref(building = "", floor = "") {
+  const query = new URLSearchParams();
+  if (building) query.set("building", building);
+  if (floor) query.set("floor", floor);
+  return "#maps" + (query.toString() ? "?" + query : "");
+}
+
+function syncMapFromUrl() {
+  mapPage.querySelector(".campus-plan img").loading = "eager";
+  const params = new URLSearchParams(location.hash.split("?")[1]);
+  const building = params.get("building");
+  const floor = params.get("floor");
+  buildingNumber = campusLocations.has(building) ? building : "";
+  floorNumber = campusLocations.get(buildingNumber)?.has(floor) ? floor : "";
+  renderMap();
 }
 
 function renderMap() {
   for (const marker of mapMarkers) {
     const number = marker.dataset.building;
-    const building = campusExamples[number];
-    const count = Object.values(building.floors).reduce(
-      (sum, rooms) => sum + rooms.filter(([, id]) => byId.has(id)).length,
-      0,
-    );
+    const entries = [...campusLocations.get(number).values()].flat();
+    const count = new Set(entries.map(({ club }) => club.id)).size;
     marker.setAttribute("aria-expanded", String(number === buildingNumber));
     if (marker.classList.contains("map-pin")) {
-      marker.setAttribute("aria-label", tr("Building ", "楼栋 ") + number);
+      marker.setAttribute("aria-label", buildingName(number));
       marker.replaceChildren(element("strong", number));
     } else {
       marker.replaceChildren(
         element("strong", buildingName(number)),
-        element("span", tr(count + " samples", count + " 个示例")),
+        element(
+          "span",
+          tr(count + (count === 1 ? " club" : " clubs"), count + " 个社团"),
+        ),
       );
     }
   }
@@ -112,7 +119,7 @@ function renderMap() {
     "h2",
     buildingNumber
       ? buildingName(buildingNumber)
-      : tr("Choose a building", "选择一栋楼"),
+      : tr("Choose a building or venue", "选择楼栋或场地"),
   );
   title.id = "building-title";
   title.tabIndex = -1;
@@ -122,56 +129,70 @@ function renderMap() {
       element(
         "p",
         tr(
-          "Select 9 on the 303 side or 3 on the 299 side to open its floor list.",
-          "选择 303 校区的 9 号楼或 299 校区的 3 号楼，查看楼层。",
+          "Select a numbered building on the map, or use the locations above to see its timetable.",
+          "点击地图上的楼栋编号，或选择上方场地查看活动安排。",
         ),
       ),
     );
     return;
   }
 
-  const building = campusExamples[buildingNumber];
-  mapDetail.append(
-    element(
-      "p",
-      label(building.campus) + " / " + tr("Sample locations", "示例位置"),
-      "map-detail-meta",
-    ),
-  );
+  const floors = campusLocations.get(buildingNumber);
+  if (buildingNumber !== "venues") {
+    const campus = Number(buildingNumber) >= 7 ? "campus303" : "campus299";
+    mapDetail.append(element("p", label(campus), "map-detail-meta"));
+  }
   const floorList = element("div", undefined, "map-floors");
-  for (const floor of Object.keys(building.floors).reverse()) {
-    const button = element("button", floorName(floor));
-    button.type = "button";
-    button.dataset.floor = floor;
-    button.setAttribute("aria-expanded", String(floorNumber === floor));
-    button.setAttribute("aria-controls", "map-rooms");
-    floorList.append(button);
+  if (buildingNumber !== "venues") {
+    const ordered = [...floors.keys()].sort((a, b) => {
+      if (a === "venue") return 1;
+      if (b === "venue") return -1;
+      return Number(b) - Number(a);
+    });
+    for (const floor of ordered) {
+      const button = element("button", floorName(floor));
+      button.type = "button";
+      button.dataset.floor = floor;
+      button.setAttribute("aria-expanded", String(floorNumber === floor));
+      button.setAttribute("aria-controls", "map-rooms");
+      floorList.append(button);
+    }
+    mapDetail.append(floorList);
   }
   const rooms = element("div", undefined, "map-rooms");
   rooms.id = "map-rooms";
-  mapDetail.append(floorList, rooms);
-  if (!floorNumber) {
+  mapDetail.append(rooms);
+  const selectedFloor = buildingNumber === "venues" ? "venue" : floorNumber;
+  if (!selectedFloor) {
     rooms.append(
       element(
         "p",
-        tr("Choose a floor to see its rooms.", "选择楼层查看房间。"),
+        tr("Choose a floor to see its rooms.", "选择楼层查看教室。"),
       ),
     );
     return;
   }
 
+  const entries = [...floors.get(selectedFloor)].sort(
+    (a, b) =>
+      a.location.name.localeCompare(b.location.name, undefined, {
+        numeric: true,
+      }) ||
+      listedWeekdays.indexOf(a.meeting.day) -
+        listedWeekdays.indexOf(b.meeting.day),
+  );
   const list = element("ul");
-  for (const [room, id] of building.floors[floorNumber]) {
-    const club = byId.get(id);
-    if (!club) continue;
+  for (const { club, meeting, location } of entries) {
     const item = element("li");
+    const detail = element("div", undefined, "map-room-club");
     const link = element("a", clubName(club));
-    link.href = "#club/" + id;
-    link.dataset.open = id;
-    item.append(
-      element("span", tr("Example room " + room, "示例房间 " + room)),
+    link.href = "#club/" + club.id;
+    link.dataset.open = club.id;
+    detail.append(
       link,
+      element("span", dayName(meeting.day) + " · " + meetingTime(meeting)),
     );
+    item.append(element("span", locationName(location)), detail);
     list.append(item);
   }
   rooms.append(list);
@@ -184,6 +205,7 @@ function handleMapClick(event) {
     const number = building.dataset.building;
     buildingNumber = buildingNumber === number ? "" : number;
     floorNumber = "";
+    history.replaceState(null, "", mapHref(buildingNumber));
     renderMap();
     (buildingNumber
       ? document.querySelector("#building-title")
@@ -192,6 +214,7 @@ function handleMapClick(event) {
   } else if (floor) {
     const number = floor.dataset.floor;
     floorNumber = floorNumber === number ? "" : number;
+    history.replaceState(null, "", mapHref(buildingNumber, floorNumber));
     renderMap();
     mapDetail
       .querySelector('[data-floor="' + number + '"]')
@@ -205,7 +228,10 @@ const lotteryPaper = document.querySelector("#lottery-paper");
 const lotteryStatus = document.querySelector("#lottery-status");
 const sceneMount = document.querySelector("#lottery-scene");
 const fallbackDrum = document.querySelector("#lottery-fallback");
-const sampleBallNumbers = [3, 7, 10, 12, 24, 31, 44, 52, 63, 76, 88, 101];
+const sampleBallNumbers = schoolDirectory
+  .filter((_, index) => index % 9 === 0)
+  .slice(0, 12)
+  .map((club) => club.number);
 let drawPile = [];
 let drawnClub;
 let drawing = false;
@@ -248,10 +274,8 @@ function renderLottery() {
   document.querySelector("#lottery-category").textContent = categoryName(
     drawnClub.category,
   );
-  const day = dayName(drawnClub.day);
-  document.querySelector("#lottery-day").textContent = drawnClub.pending
-    ? day + tr(" (awaiting confirmation)", "（待确认）")
-    : day;
+  document.querySelector("#lottery-day").textContent =
+    clubMeetingDays(drawnClub);
   const profile = document.querySelector("#lottery-profile");
   profile.href = "#club/" + drawnClub.id;
   profile.dataset.open = drawnClub.id;

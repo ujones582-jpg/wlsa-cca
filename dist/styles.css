@@ -770,6 +770,53 @@ html[lang="zh-CN"] .hero-description {
   color: var(--pending-ink);
   font-size: 14px;
 }
+.profile-meetings {
+  margin-block-start: 10px;
+  border-top: 1px solid var(--line);
+}
+.profile-meeting {
+  display: grid;
+  grid-template-columns: minmax(98px, 0.85fr) minmax(0, 1.5fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.profile-meeting-when {
+  display: grid;
+  color: var(--navy);
+}
+.profile-meeting-when span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.club-dialog .profile-meeting-rooms {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.club-dialog .profile-meeting-rooms a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--blue);
+  font-weight: 650;
+}
+.profile-room-context {
+  display: block;
+  margin-block-start: -5px;
+  margin-block-end: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.profile-schedule + .profile-about {
+  margin-block-start: 14px;
+}
+.profile-schedule-browse-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
 .profile-story {
   margin-block-start: 18px;
 }

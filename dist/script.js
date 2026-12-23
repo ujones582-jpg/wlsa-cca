@@ -44,7 +44,7 @@ function clubDescription(club) {
 
 function inCollection(club) {
   if (collection === "saved") return saved.has(club.id);
-  return Boolean(club.number);
+  return Boolean(club.meetings?.length);
 }
 
 const batchSize = 15;
@@ -144,10 +144,14 @@ function listingRow(club, showKind) {
   row.append(body);
   if (club.number) {
     const scheduled = element("p", undefined, "club-row-day");
-    scheduled.append(element("span", dayName(club.day)));
-    if (club.pending) {
-      scheduled.append(element("small", tr("Awaiting confirmation", "待确认")));
-    }
+    scheduled.append(
+      element(
+        "span",
+        club.meetings.length
+          ? clubMeetingDays(club)
+          : tr("No current listing", "本学期未列出"),
+      ),
+    );
     row.append(scheduled);
   }
   const button = element("button", undefined, "save-button");
@@ -158,11 +162,13 @@ function listingRow(club, showKind) {
   return row;
 }
 function matchesDay(club, day) {
-  return !day || (day === "Unconfirmed" ? club.pending : club.day === day);
+  return !day || Boolean(club.meetings?.some((meeting) => meeting.day === day));
 }
 
 const listedDays = new Map(
-  schoolDirectory.map((club) => [club.day, club.chineseDay]),
+  schoolDirectory.flatMap((club) =>
+    club.meetings.map((meeting) => [meeting.day, meeting.chineseDay]),
+  ),
 );
 const weekdays = [
   "Monday",
@@ -175,14 +181,30 @@ const weekdays = [
 ];
 const listedWeekdays = weekdays.filter((day) => listedDays.has(day));
 const dayChoices = ["", ...listedWeekdays];
-if (schoolDirectory.some((club) => club.pending)) {
-  dayChoices.push("Unconfirmed");
-}
 
 function dayName(day) {
   if (!day) return tr("All days", "全部活动日");
   if (day === "Unconfirmed") return tr("Unconfirmed", "待确认");
   return tr(day, listedDays.get(day) || day);
+}
+
+function clubMeetingDays(club) {
+  return club.meetings
+    .map((meeting) => dayName(meeting.day))
+    .join(tr(" / ", "、"));
+}
+
+function meetingTime(meeting) {
+  return meeting.time === "After 16:30"
+    ? tr("After 16:30", "16:30 后")
+    : meeting.time;
+}
+
+function locationName(location) {
+  return tr(
+    location.roomNumber ? "Room " + location.name : location.name,
+    location.chineseName,
+  );
 }
 
 function showDay(node, day) {
@@ -321,8 +343,15 @@ function render(category = interest.value) {
             club.chineseCategory || otherCategories[club.category],
             ...(club.chineseActivities || []),
             club.chineseGoodFor,
-            club.chineseDay,
-            club.day,
+            ...(club.meetings || []).flatMap((meeting) => [
+              meeting.day,
+              meeting.chineseDay,
+              meeting.time,
+              ...meeting.locations.flatMap((location) => [
+                location.name,
+                location.chineseName,
+              ]),
+            ]),
             ...(club.activities || []),
             club.goodFor,
           ]
@@ -479,47 +508,90 @@ document.querySelector("#show-more").addEventListener("click", () => {
 function profileSchedule(club) {
   const schedule = element("section", undefined, "profile-schedule");
   const header = element("div", undefined, "profile-schedule-header");
-  const heading = element("h3", tr("Activity day", "活动日"));
+  const heading = element("h3", tr("Meeting schedule", "活动安排"));
   heading.id = "profile-schedule-title";
   schedule.setAttribute("aria-labelledby", heading.id);
 
-  const browse = element(
-    "button",
-    tr("Browse " + club.day + " clubs", "浏览" + dayName(club.day) + "社团"),
-    "profile-schedule-browse",
+  header.append(heading);
+  schedule.append(header);
+  if (!club.meetings.length) {
+    schedule.append(
+      element(
+        "p",
+        tr(
+          "This club is not listed in the final 2026–27 Semester 1 timetable.",
+          "本社团未列入 2026–27 学年第一学期最终课表。",
+        ),
+        "profile-schedule-note",
+      ),
+    );
+    return schedule;
+  }
+  const browseLinks = element(
+    "div",
+    undefined,
+    "profile-schedule-browse-links",
   );
-  browse.type = "button";
-  browse.dataset.browseDay = club.day;
-  header.append(heading, browse);
+  for (const meeting of club.meetings) {
+    const browse = element(
+      "button",
+      tr(
+        "Browse " + meeting.day + " clubs",
+        "浏览" + dayName(meeting.day) + "社团",
+      ),
+      "profile-schedule-browse",
+    );
+    browse.type = "button";
+    browse.dataset.browseDay = meeting.day;
+    browseLinks.append(browse);
+  }
+  header.append(browseLinks);
 
   const week = element("ol", undefined, "profile-week");
   week.setAttribute("role", "list");
   for (const day of listedWeekdays) {
     const cell = element("li");
-    if (day === club.day) {
+    if (club.meetings.some((meeting) => meeting.day === day)) {
       cell.setAttribute("aria-current", "true");
-      cell.classList.toggle("profile-day-pending", club.pending);
     }
     showDay(cell, day);
     week.append(cell);
   }
-  schedule.append(header, week);
-  if (club.pending) {
-    schedule.append(
-      element(
-        "p",
-        tr(
-          club.day + " is awaiting confirmation.",
-          dayName(club.day) + "的安排待确认。",
-        ),
-        "profile-schedule-note",
-      ),
+  schedule.append(week);
+  const meetings = element("div", undefined, "profile-meetings");
+  for (const meeting of club.meetings) {
+    const row = element("div", undefined, "profile-meeting");
+    const when = element("div", undefined, "profile-meeting-when");
+    when.append(
+      element("strong", dayName(meeting.day)),
+      element("span", meetingTime(meeting)),
     );
+    const locations = element("ul", undefined, "profile-meeting-rooms");
+    for (const location of meeting.locations) {
+      const item = element("li");
+      const link = element("a", locationName(location));
+      link.href = mapHref(
+        location.building || "venues",
+        location.floor || "venue",
+      );
+      item.append(link);
+      if (location.building) {
+        const context = location.floor
+          ? buildingName(location.building) + " · " + floorName(location.floor)
+          : buildingName(location.building);
+        item.append(element("small", context, "profile-room-context"));
+      }
+      locations.append(item);
+    }
+    row.append(when, locations);
+    meetings.append(row);
   }
+  schedule.append(meetings);
   return schedule;
 }
 
 function renderDirectoryProfile(club, idea) {
+  dialogContent.append(profileSchedule(club));
   const description =
     clubDescription(club) || (idea?.summary && tr(...idea.summary));
   if (description) {
@@ -530,7 +602,6 @@ function renderDirectoryProfile(club, idea) {
     );
     dialogContent.append(about);
   }
-  dialogContent.append(profileSchedule(club));
   if (idea) {
     const story = element("section", undefined, "profile-story");
     story.append(
@@ -698,6 +769,10 @@ dialog.addEventListener("close", () => {
   if (dialog.open) return;
   document.title = facetTitle();
   if (["browse", "unavailable"].includes(dialog.returnValue)) return;
+  if (activeFacet === "maps" && location.hash.startsWith("#maps?")) {
+    document.querySelector("#building-title").focus();
+    return;
+  }
   if (location.hash === "#club/" + dialog.dataset.clubId) {
     if (history.state?.wlsaClub === dialog.dataset.clubId) history.back();
     else {

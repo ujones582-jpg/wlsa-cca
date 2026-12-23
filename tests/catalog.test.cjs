@@ -8,12 +8,49 @@ const catalog = readFileSync(
   path.join(__dirname, "../dist/catalog.js"),
   "utf8",
 );
-const clubs = runInNewContext(
+const { clubs, activeClubs } = runInNewContext(
   readFileSync(path.join(__dirname, "../dist/directory.js"), "utf8") +
     "\n" +
     catalog +
-    "\nclubs",
+    "\n({ clubs, activeClubs: schoolDirectory })",
 );
+
+test("the final timetable contains every scheduled club and meeting", () => {
+  assert.equal(activeClubs.length, 102);
+  assert.equal(
+    activeClubs.reduce((sum, club) => sum + club.meetings.length, 0),
+    103,
+  );
+  for (const club of activeClubs) {
+    for (const meeting of club.meetings) {
+      assert(meeting.locations.length > 0, club.name);
+      assert.match(meeting.time, /^(15:50–16:30|After 16:30)$/);
+    }
+  }
+  const economics = activeClubs.find(
+    (club) => club.name === "Economics Competition Club",
+  );
+  assert.equal(
+    economics.meetings.map((meeting) => meeting.day).join(","),
+    "Tuesday,Thursday",
+  );
+  assert(
+    economics.meetings.every(
+      (meeting) => meeting.locations[0].roomNumber === "9105",
+    ),
+  );
+  const baseball = activeClubs.find(
+    (club) => club.name === "WLSA Baseball Team",
+  );
+  assert(
+    baseball.meetings[0].locations.some(
+      (location) => location.name === "9405 (if rain)",
+    ),
+  );
+  const jazz = activeClubs.find((club) => club.name === "Jazz Orchestra Band");
+  assert.equal(jazz.meetings[0].time, "After 16:30");
+  assert.equal(clubs.find((club) => club.id === "cca-31").meetings.length, 0);
+});
 
 test("each profile has a unique, linkable ID", () => {
   const ids = new Set();

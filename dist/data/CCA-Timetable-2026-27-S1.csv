@@ -1,0 +1,104 @@
+id,name,chineseName,category,day,time,room
+cca-102,WLSA Band Archangel,WLSA Archangel 乐队,Arts & Expression,Monday,15:50–16:30,Ensemble Practice Room
+cca-1,WMusical,W 音乐剧社,Arts & Expression,Monday,15:50–16:30,1306
+cca-5,Rap Club,说唱社,Arts & Expression,Monday,15:50–16:30,3102
+cca-9,Chinese Calligraphy Club – Wang Xizhi’s Running Script,王羲之行书社,Arts & Expression,Monday,15:50–16:30,3103
+cca-3,Chess Club,国际象棋社,Humanities & Society,Monday,15:50–16:30,3202
+cca-2,Echo Stage,Echo 舞台社,Arts & Expression,Monday,15:50–16:30,3303
+cca-7,Aerospace Club,航天社,Science & Exploration,Monday,15:50–16:30,5205
+cca-103,UKChO Club,英国化学奥林匹克竞赛社,Science & Exploration,Monday,15:50–16:30,5206
+cca-62,Three in Two,Three in Two,Arts & Expression,Monday,15:50–16:30,6209
+cca-8,Chinese Painting Club,国画社,Arts & Expression,Monday,15:50–16:30,9103
+cca-10,FruitSip Lab,FruitSip 实验室,Humanities & Society,Monday,15:50–16:30,9105
+cca-14,Allied Revision Commune (ARC),ARC 联合复习社,Humanities & Society,Monday,15:50–16:30,9203
+cca-13,Algorithm Club,算法社,Science & Exploration,Monday,15:50–16:30,9204
+cca-15,BlueMind Club,BlueMind 社,Humanities & Society,Monday,15:50–16:30,9205
+cca-19,Korean Club,韩语社,Humanities & Society,Monday,15:50–16:30,9206
+cca-23,Retro Interactive Media History and Introduction to 3D Graphics Development Club,复古互动媒体史与 3D 图形开发社,Science & Exploration,Monday,15:50–16:30,9303
+cca-18,The Compass,The Compass,Humanities & Society,Monday,15:50–16:30,9304
+cca-20,NutriTrace,NutriTrace,Science & Exploration,Monday,15:50–16:30,9305
+cca-16,Animal Ecology Club,动物生态社,Science & Exploration,Monday,15:50–16:30,9306
+cca-22,WLStore,WLStore,Humanities & Society,Monday,15:50–16:30,9403
+cca-12,Spark Club,Spark 社,Arts & Expression,Monday,15:50–16:30,9404
+cca-24,Board Game Club,桌游社,Humanities & Society,Monday,15:50–16:30,9405
+cca-78,F1 Club,F1 社,Sports,Monday,15:50–16:30,9406
+cca-11,WLSA Running Club,WLSA 跑步社,Sports,Monday,15:50–16:30,303 Campus Field Track/9502
+cca-27,Pickleball Club,匹克球社,Sports,Monday,15:50–16:30,303 Campus Pickleball Court/9503
+cca-25,WLSA Tennis Club,WLSA 网球社,Sports,Monday,15:50–16:30,303 Campus Tennis Court/9504
+cca-104,WLSA Chinese Orchestra,WLSA 民族乐团,Arts & Expression,Tuesday,15:50–16:30,Ensemble Practice Room
+cca-47,Mindfulness Club,正念社,Humanities & Society,Tuesday,15:50–16:30,1306
+cca-105,FRC Robotics Team,FRC 机器人队,Science & Exploration,Tuesday,15:50–16:30,1307 Robotic Room
+cca-36,Uniform Recycle,校服循环利用社,Humanities & Society,Tuesday,15:50–16:30,2206–Lost and Found
+cca-106,Jazz Orchestra Band,爵士乐团,Arts & Expression,Tuesday,After 16:30,2402 Dance
+cca-34,Knitting Club,编织社,Arts & Expression,Tuesday,15:50–16:30,3202
+cca-57,Seeds Mission,Seeds Mission,Humanities & Society,Tuesday,15:50–16:30,3302
+cca-38,WLSA Alumni Association,WLSA 校友会,Humanities & Society,Tuesday,15:50–16:30,3403
+cca-107,IELTS Speaking Club,雅思口语社,Humanities & Society,Tuesday,15:50–16:30,5205
+cca-108,Biology Competition Club,生物竞赛社,Science & Exploration,Tuesday,15:50–16:30,5217
+cca-40,Brain & Behaviour,大脑与行为社,Science & Exploration,Tuesday,15:50–16:30,6209
+cca-109,Tarot Reading CCA,塔罗牌阅读社,Humanities & Society,Tuesday,15:50–16:30,9103
+cca-110,Economics Competition Club,经济学竞赛社,Humanities & Society,Tuesday,15:50–16:30,9105
+cca-111,The Writers' Room,写作社,Arts & Expression,Tuesday,15:50–16:30,9202
+cca-45,The Ap-Chemistry Club,AP 化学社,Science & Exploration,Tuesday,15:50–16:30,9203
+cca-48,WLSA Chinese Debate School Team,WLSA 中文辩论校队,Humanities & Society,Tuesday,15:50–16:30,9204
+cca-41,Neuroscience Club,神经科学社,Science & Exploration,Tuesday,15:50–16:30,9205
+cca-46,AI Innovation Club,AI 创新社,Science & Exploration,Tuesday,15:50–16:30,9206
+cca-49,Apollo Seminar Club,阿波罗研讨社,Humanities & Society,Tuesday,15:50–16:30,9303
+cca-44,WLSA English Debate Club,WLSA 英语辩论社,Humanities & Society,Tuesday,15:50–16:30,9304
+cca-42,Beauty Lab,美妆实验室,Arts & Expression,Tuesday,15:50–16:30,9305
+cca-43,Criminal-Minds Research Club,犯罪心理研究社,Humanities & Society,Tuesday,15:50–16:30,9306
+cca-50,HydroSphere,HydroSphere,Science & Exploration,Tuesday,15:50–16:30,9402
+cca-51,Blue Edge Club,Blue Edge 社,Science & Exploration,Tuesday,15:50–16:30,9403
+cca-53,WLSA EcoCraft Club,WLSA 环保手工社,Arts & Expression,Tuesday,15:50–16:30,9404
+cca-52,WLSA Editing Club,WLSA 剪辑社,Arts & Expression,Tuesday,15:50–16:30,9405
+cca-55,WLSA News Club,WLSA 新闻社,Humanities & Society,Tuesday,15:50–16:30,9502
+cca-56,GeoGuessr Club,GeoGuessr 社,Humanities & Society,Tuesday,15:50–16:30,9504
+cca-76,TCG Card Club,集换式卡牌社,Humanities & Society,Tuesday,15:50–16:30,9505
+cca-32,Stock Market & Entrepreneurship & Finance,股票、创业与金融社,Humanities & Society,Tuesday,15:50–16:30,9506
+cca-112,WLSA Band Groaned,WLSA Groaned 乐队,Arts & Expression,Wednesday,15:50–16:30,Ensemble Practice Room
+cca-58,BioChem Experiment Club,生物化学实验社,Science & Exploration,Wednesday,15:50–16:30,1301
+cca-113,Japanese Pop Culture & Creative Arts Club,日本流行文化与创意艺术社,Arts & Expression,Wednesday,15:50–16:30,3203
+cca-60,Real Analysis Club,实分析社,Science & Exploration,Wednesday,15:50–16:30,3303
+cca-73,Her Mirror·Female Expression Club,Her Mirror 女性表达社,Humanities & Society,Wednesday,15:50–16:30,5208 Drama Room
+cca-77,Table Tennis Fun Club,乒乓球趣味社,Sports,Wednesday,15:50–16:30,Sports Hall
+cca-114,Level-3 Football Referee Certification Course,三级足球裁判员认证课程,Sports,Wednesday,15:50–16:30,9105 & 303 Campus Football Field
+cca-63,WLSA MUN (Model United Nations) Club,WLSA 模拟联合国社,Humanities & Society,Wednesday,15:50–16:30,9202
+cca-64,Tibetan Lens,西藏之镜,Arts & Expression,Wednesday,15:50–16:30,9203
+cca-65,MediaForge Club,MediaForge 社,Arts & Expression,Wednesday,15:50–16:30,9205
+cca-67,Script Kills Club,剧本杀社,Arts & Expression,Wednesday,15:50–16:30,9206
+cca-66,Play- Analysis Studio,戏剧分析工作室,Arts & Expression,Wednesday,15:50–16:30,9303
+cca-115,Brain Bee Club,脑科学竞赛社,Science & Exploration,Wednesday,15:50–16:30,9306
+cca-71,The Beacon,The Beacon,Humanities & Society,Wednesday,15:50–16:30,9403
+cca-72,Applied Math Lab,应用数学实验室,Science & Exploration,Wednesday,15:50–16:30,9404
+cca-75,Primary-Source History Society,一手史料历史学社,Humanities & Society,Wednesday,15:50–16:30,9405
+cca-74,REC Basketball Club,REC 篮球社,Sports,Wednesday,15:50–16:30,303 Campus Basketball Court / 9502 (if rain)
+cca-116,WLSA Band Undefined,WLSA Undefined 乐队,Arts & Expression,Thursday,15:50–16:30,Ensemble Practice Room
+cca-117,WLSA Chorus,WLSA 合唱团,Arts & Expression,Thursday,15:50–16:30,2402 Dance Room & 2401 Music Room
+cca-79,WLSA SportPulse Lab (SPL),WLSA SportPulse 实验室,Sports,Thursday,15:50–16:30,3102
+cca-80,Youth Insight Club,青年洞察社,Humanities & Society,Thursday,15:50–16:30,3202
+cca-81,Digital Product Development Club,数字产品开发社,Science & Exploration,Thursday,15:50–16:30,3203
+cca-84,WLSA Sound Art Club,WLSA 声音艺术社,Arts & Expression,Thursday,15:50–16:30,3301
+cca-85,Bridge of Hope,希望之桥,Humanities & Society,Thursday,15:50–16:30,3303
+cca-98,Animal Protection Club,动物保护社,Humanities & Society,Thursday,15:50–16:30,3401
+cca-35,Easy Linguistics and IOLC,趣味语言学与 IOLC,Humanities & Society,Thursday,15:50–16:30,3402
+cca-87,WLSA Military Enthusiasts Club,WLSA 军事爱好者社,Humanities & Society,Thursday,15:50–16:30,5205
+cca-118,Physics Competition Club,物理竞赛社,Science & Exploration,Thursday,15:50–16:30,5206
+cca-119,BPA,BPA 商业竞赛社,Humanities & Society,Thursday,15:50–16:30,5207
+cca-101,WLSA Sim Racing Club,WLSA 模拟赛车社,Sports,Thursday,15:50–16:30,5213 (Temporary)
+cca-88,Economics & Statistics Club,经济与统计社,Humanities & Society,Thursday,15:50–16:30,5216
+cca-93,WLSA Baseball Team,WLSA 棒球队,Sports,Thursday,15:50–16:30,299 Campus Football Field / 9405 (if rain)
+cca-120,Chromo Therapy,色彩疗愈社,Arts & Expression,Thursday,15:50–16:30,9206
+cca-110,Economics Competition Club,经济学竞赛社,Humanities & Society,Thursday,15:50–16:30,9105
+cca-89,WLSA Photography,WLSA 摄影社,Arts & Expression,Thursday,15:50–16:30,9202
+cca-121,WLSA Architecture,WLSA 建筑社,Science & Exploration,Thursday,15:50–16:30,9203
+cca-122,Drone Club,无人机社,Science & Exploration,Thursday,15:50–16:30,9204
+cca-123,iGEM,iGEM 合成生物学竞赛社,Science & Exploration,Thursday,15:50–16:30,9205
+cca-124,CCC&CCO CLUB,CCC&CCO 社团,Humanities & Society,Thursday,15:50–16:30,9302
+cca-91,The Vestige Club,The Vestige 社,Humanities & Society,Thursday,15:50–16:30,9303
+cca-90,Digital Media & Personal Branding,数字媒体与个人品牌社,Arts & Expression,Thursday,15:50–16:30,9304
+cca-94,Sustainable Solutions Lab,可持续解决方案实验室,Science & Exploration,Thursday,15:50–16:30,9305
+cca-92,Game Theory,博弈论社,Science & Exploration,Thursday,15:50–16:30,9306
+cca-95,JSGC Charity Club,JSGC 慈善社,Humanities & Society,Thursday,15:50–16:30,9403
+cca-97,Global Supply Chain Club,全球供应链社,Humanities & Society,Thursday,15:50–16:30,9404
+cca-125,Agora Philosophy Club,Agora 哲学社,Humanities & Society,Thursday,15:50–16:30,9406
+cca-86,WLSA PurrPost,WLSA PurrPost,Humanities & Society,Thursday,15:50–16:30,9503/299 Campus Cat House

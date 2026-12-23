@@ -21,7 +21,17 @@
     <script src="facets.js" defer></script>
     <script src="announcements.js" defer></script>
     <script src="script.js" defer></script>
-    <script defer src="/_vercel/insights/script.js"></script>
+    <script>
+      if (
+        !location.hostname.endsWith(".chatgpt.site") &&
+        !["localhost", "127.0.0.1"].includes(location.hostname)
+      ) {
+        const analytics = document.createElement("script");
+        analytics.src = "/_vercel/insights/script.js";
+        analytics.defer = true;
+        document.head.append(analytics);
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main" data-label="skip">Skip to content</a>
@@ -93,7 +103,7 @@
               >
             </div>
             <p class="hero-edition">
-              <strong id="directory-total">101</strong>
+              <strong id="directory-total">102</strong>
               <span data-label="clubCount">clubs</span>
             </p>
           </div>
@@ -112,8 +122,7 @@
             </div>
             <p id="directory-fallback">
               Download the source list in
-              <a href="data/WLSA_Club_Directory_2026-09-09.csv" download
-                >CSV format</a
+              <a href="data/CCA-Timetable-2026-27-S1.csv" download>CSV format</a
               >.
             </p>
             <div
@@ -225,7 +234,7 @@
             Campus map
           </h1>
           <p data-label="mapIntro">
-            Start with Building 9 or 3, then choose a floor to see its rooms.
+            Choose a building or venue to see its clubs and meeting rooms.
           </p>
         </header>
         <div class="map-spread">
@@ -241,9 +250,16 @@
                 decoding="async"
               />
               <button
-                class="map-pin pin-9"
+                class="map-pin pin-1"
                 type="button"
-                data-building="9"
+                data-building="1"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                class="map-pin pin-2"
+                type="button"
+                data-building="2"
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>
@@ -254,10 +270,31 @@
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>
+              <button
+                class="map-pin pin-5"
+                type="button"
+                data-building="5"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                class="map-pin pin-6"
+                type="button"
+                data-building="6"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                class="map-pin pin-9"
+                type="button"
+                data-building="9"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
             </div>
             <figcaption>
               <span data-label="mapCaption"
-                >Room assignments below are examples.</span
+                >2026–27 Semester 1 CCA timetable</span
               >
               <a
                 href="assets/wlsa-campus-map-2026.pdf#page=2"
@@ -275,13 +312,43 @@
             >
               <button
                 type="button"
-                data-building="9"
+                data-building="1"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="2"
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>
               <button
                 type="button"
                 data-building="3"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="5"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="6"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="9"
+                aria-controls="map-detail"
+                aria-expanded="false"
+              ></button>
+              <button
+                type="button"
+                data-building="venues"
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>

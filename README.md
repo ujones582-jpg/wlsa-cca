@@ -22,9 +22,9 @@ The Python server serves only the static site. To run the function locally, set 
 
 ## Where the listings come from
 
-The school collection uses all 101 rows of the bilingual WLSA directory dated 9 September 2026. Seven rows include descriptions. Bilingual activity suggestions for 74 other profiles live in `dist/profile-ideas.js`. WLSA Band Club’s Tuesday listing is marked as awaiting confirmation. The earlier performing-group profiles remain accessible through existing links and saved lists.
+The school collection follows the final 2026–27 Semester 1 timetable: 102 clubs and 103 weekly sessions. Matching names reuse the bilingual directory's existing IDs, descriptions and categories. Older profiles absent from the final timetable remain available through saved lists and direct links, with their current schedule marked unavailable.
 
-The source CSV is in `dist/data/`. Run `python3 scripts/import_directory.py` after editing that snapshot to update `dist/directory.js`. Club links use the original entry numbers. The six student project examples are in `dist/catalog.js`.
+The two source CSVs are in `dist/data/`. The timetable CSV contains only club names, days, times, rooms and directory metadata. Run `python3 scripts/import_directory.py` to regenerate the current and previous profiles after updating the timetable. New club IDs are assigned in the timetable CSV and should be kept stable.
 
 After a listing edit, run `node --test tests/catalog.test.cjs` to check that profile IDs are unique and the information needed to open each profile is present.
 
@@ -32,7 +32,7 @@ Saved clubs are stored in each browser. A shared profile link opens the correspo
 
 ## Campus map
 
-The map tab displays the school's full CCA fair map from the supplied image. The club roster has no building, floor, or room fields. The sample placements in `dist/facets.js` demonstrate the building-to-floor-to-room flow. Replace those examples with the school's assigned locations when you have the room roster.
+The map tab uses the school's August 2026 campus map. Its building and floor index is generated from the final timetable's room codes. Named venues without a room number appear under other venues, and secondary locations, including rain-day rooms, appear alongside the regular assignments. Each club's meeting schedule links to the corresponding map location.
 
 ## Club lottery
 

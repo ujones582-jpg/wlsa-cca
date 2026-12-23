@@ -109,9 +109,25 @@ html[lang="zh-CN"] .facet-lead h1 {
   left: 5.85%;
   top: 13.05%;
 }
+.pin-1 {
+  left: 52.61%;
+  top: 36.79%;
+}
+.pin-2 {
+  left: 70.49%;
+  top: 67.19%;
+}
 .pin-3 {
   left: 73.33%;
   top: 43.24%;
+}
+.pin-5 {
+  left: 90.77%;
+  top: 60.58%;
+}
+.pin-6 {
+  left: 91.06%;
+  top: 18.47%;
 }
 .map-pin strong {
   display: grid;
@@ -204,7 +220,7 @@ html[lang="zh-CN"] .facet-lead h1 {
 }
 .map-rooms li {
   display: grid;
-  grid-template-columns: minmax(90px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(86px, 0.7fr) minmax(0, 1.3fr);
   align-items: baseline;
   gap: 10px;
   padding: 7px 0;
@@ -220,6 +236,13 @@ html[lang="zh-CN"] .facet-lead h1 {
   min-height: 44px;
   color: var(--navy);
   font-weight: 700;
+}
+.map-room-club {
+  display: grid;
+  align-items: start;
+}
+.map-room-club span {
+  padding-block-end: 5px;
 }
 
 .lottery-spread {
