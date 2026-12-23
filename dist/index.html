@@ -239,6 +239,37 @@
         </header>
         <div class="map-spread">
           <figure class="campus-figure">
+            <div class="map-layer-header">
+              <div
+                class="map-layer-controls"
+                role="group"
+                aria-label="Map view"
+                data-aria-label="mapView"
+              >
+                <button
+                  type="button"
+                  data-map-layer="buildings"
+                  aria-pressed="true"
+                  data-label="mapBuildingLayer"
+                >
+                  Buildings
+                </button>
+                <button
+                  type="button"
+                  data-map-layer="venues"
+                  aria-pressed="false"
+                  data-label="mapVenueLayer"
+                >
+                  Activity venues
+                </button>
+              </div>
+              <p
+                id="map-venue-caption"
+                class="map-venue-caption"
+                role="status"
+                hidden
+              ></p>
+            </div>
             <div class="campus-plan">
               <img
                 src="assets/wlsa-campus-map-2026.png"
@@ -291,6 +322,7 @@
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>
+              <div class="map-venue-pins" id="map-venue-pins" hidden></div>
             </div>
             <figcaption>
               <span data-label="mapCaption"
@@ -346,13 +378,15 @@
                 aria-controls="map-detail"
                 aria-expanded="false"
               ></button>
-              <button
-                type="button"
-                data-building="venues"
-                aria-controls="map-detail"
-                aria-expanded="false"
-              ></button>
             </div>
+            <div
+              class="map-shortcuts map-venue-shortcuts"
+              id="map-venue-shortcuts"
+              role="group"
+              aria-label="Activity venues"
+              data-aria-label="mapVenueLayer"
+              hidden
+            ></div>
           </figure>
           <section
             id="map-detail"

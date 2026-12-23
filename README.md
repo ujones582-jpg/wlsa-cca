@@ -32,7 +32,7 @@ Saved clubs are stored in each browser. A shared profile link opens the correspo
 
 ## Campus map
 
-The map tab uses the school's August 2026 campus map. Its building and floor index is generated from the final timetable's room codes. Named venues without a room number appear under other venues, and secondary locations, including rain-day rooms, appear alongside the regular assignments. Each club's meeting schedule links to the corresponding map location.
+The map tab uses the school's August 2026 campus map. Its building and floor index is generated from the final timetable's room codes. The Activity venues view marks the named facilities on the campus plan and identifies approximate locations where individual courts or rooms are unnamed. Secondary locations, including rain-day rooms, appear alongside regular assignments. Each club's meeting schedule links to the corresponding map location.
 
 ## Club lottery
 

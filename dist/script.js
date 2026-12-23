@@ -570,10 +570,7 @@ function profileSchedule(club) {
     for (const location of meeting.locations) {
       const item = element("li");
       const link = element("a", locationName(location));
-      link.href = mapHref(
-        location.building || "venues",
-        location.floor || "venue",
-      );
+      link.href = mapLocationHref(location);
       item.append(link);
       if (location.building) {
         const context = location.floor
@@ -770,7 +767,9 @@ dialog.addEventListener("close", () => {
   document.title = facetTitle();
   if (["browse", "unavailable"].includes(dialog.returnValue)) return;
   if (activeFacet === "maps" && location.hash.startsWith("#maps?")) {
-    document.querySelector("#building-title").focus();
+    const marker =
+      venueId && mapVenuePins.querySelector('[data-venue="' + venueId + '"]');
+    (marker || document.querySelector("#building-title")).focus();
     return;
   }
   if (location.hash === "#club/" + dialog.dataset.clubId) {

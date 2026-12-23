@@ -44,6 +44,9 @@ const labels = {
   ],
   mapFullSize: ["Full campus map (PDF)", "查看完整校园地图（PDF）"],
   mapBuildings: ["Buildings and venues", "楼栋和场地"],
+  mapView: ["Map view", "地图视图"],
+  mapBuildingLayer: ["Buildings", "楼栋"],
+  mapVenueLayer: ["Activity venues", "活动场地"],
   ballNumber: ["Ball", "号码球"],
   lotteryTitle: ["Club lottery", "社团抽签"],
   lotteryIntro: [

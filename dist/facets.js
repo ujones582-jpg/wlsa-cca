@@ -14,6 +14,114 @@ for (const club of schoolDirectory) {
   }
 }
 
+// Coordinates correspond to the supplied 3043 × 1408 campus plan.
+// Unlabelled court or room areas are explicitly approximate.
+const venueDefinitions = [
+  {
+    id: "football-303",
+    name: "303 Campus Football Field",
+    x: 392,
+    y: 846,
+    note: [
+      "Football field inside the 303 running track.",
+      "303 校区跑道内的足球场。",
+    ],
+  },
+  {
+    id: "track-303",
+    name: "303 Campus Field Track",
+    x: 617,
+    y: 850,
+    note: [
+      "Running track around the football field.",
+      "足球场周围的田径跑道。",
+    ],
+  },
+  {
+    id: "pickleball-303",
+    name: "303 Campus Pickleball Court",
+    x: 123,
+    y: 899,
+    note: [
+      "Building 12, Floor 2, labelled Pickleball Court.",
+      "12 号楼二楼，地图标有匹克球场。",
+    ],
+  },
+  {
+    id: "basketball-303",
+    name: "303 Campus Basketball Court",
+    x: 609,
+    y: 455,
+    note: ["Basketball courts beside Building 9.", "9 号楼旁的篮球场。"],
+  },
+  {
+    id: "tennis-303",
+    name: "303 Campus Tennis Court",
+    x: 454,
+    y: 240,
+    approximate: true,
+    note: [
+      "Approximate outdoor court area on the 303 campus. The map does not identify the tennis court individually.",
+      "303 校区室外球场的大致位置，地图未单独标明网球场。",
+    ],
+  },
+  {
+    id: "sports-hall",
+    name: "Sports Hall",
+    x: 1602,
+    y: 518,
+    note: ["Building 1, labelled Sports Hall.", "1 号楼，地图标有体育馆。"],
+  },
+  {
+    id: "ensemble",
+    name: "Ensemble Practice Room",
+    x: 1430,
+    y: 716,
+    approximate: true,
+    note: [
+      "Building 1 practice and music classroom area. The map does not specify an individual ensemble room.",
+      "1 号楼琴房及音乐教室区域，地图未标明具体合奏排练室。",
+    ],
+  },
+  {
+    id: "purrpost",
+    name: "299 Campus Cat House",
+    x: 1917,
+    y: 485,
+    note: [
+      "WLSA PurrPost is labelled next to Building 4.",
+      "4 号楼旁，地图标有 WLSA PurrPost（豆花喵驿栈）。",
+    ],
+  },
+  {
+    id: "football-299",
+    name: "299 Campus Football Field",
+    x: 2415,
+    y: 1006,
+    note: ["Football field on the 299 campus.", "299 校区足球场。"],
+  },
+];
+const venuesByName = new Map(
+  venueDefinitions.map((venue, index) => [
+    venue.name,
+    {
+      ...venue,
+      marker: String.fromCharCode(65 + index),
+      entries: [],
+    },
+  ]),
+);
+for (const floors of campusLocations.values()) {
+  for (const { club, meeting, location } of [...floors.values()].flat()) {
+    venuesByName.get(location.name)?.entries.push({ club, meeting, location });
+  }
+}
+const mapVenues = new Map(
+  [...venuesByName.values()]
+    .filter((venue) => venue.entries.length)
+    .map((venue) => [venue.id, venue]),
+);
+
 const facetPanels = new Map(
   [...document.querySelectorAll("[data-facet]")].map((page) => [
     page.dataset.facet,
@@ -63,8 +171,14 @@ function syncFacetFromUrl(isClubLink) {
 const mapPage = facetPanels.get("maps");
 const mapDetail = document.querySelector("#map-detail");
 const mapMarkers = mapPage.querySelectorAll("[data-building]");
+const mapBuildingShortcuts = mapPage.querySelector(".map-shortcuts");
+const mapVenuePins = document.querySelector("#map-venue-pins");
+const mapVenueShortcuts = document.querySelector("#map-venue-shortcuts");
+const mapVenueCaption = document.querySelector("#map-venue-caption");
+const mapLayerButtons = mapPage.querySelectorAll(".map-layer-controls button");
 let buildingNumber = "";
 let floorNumber = "";
+let venueId = "";
 
 function buildingName(number) {
   return number === "venues"
@@ -78,11 +192,19 @@ function floorName(number) {
     : tr("Floor " + number, number + " 楼");
 }
 
-function mapHref(building = "", floor = "") {
+function mapHref(building = "", floor = "", venue = "") {
   const query = new URLSearchParams();
   if (building) query.set("building", building);
   if (floor) query.set("floor", floor);
+  if (venue) query.set("venue", venue);
   return "#maps" + (query.toString() ? "?" + query : "");
+}
+
+function mapLocationHref(location) {
+  const venue = venuesByName.get(location.name);
+  return venue
+    ? mapHref("venues", "", venue.id)
+    : mapHref(location.building || "venues", location.floor || "venue");
 }
 
 function syncMapFromUrl() {
@@ -92,16 +214,81 @@ function syncMapFromUrl() {
   const floor = params.get("floor");
   buildingNumber = campusLocations.has(building) ? building : "";
   floorNumber = campusLocations.get(buildingNumber)?.has(floor) ? floor : "";
+  const venue = params.get("venue");
+  venueId = buildingNumber === "venues" && mapVenues.has(venue) ? venue : "";
   renderMap();
 }
 
+function initializeVenueMarkers() {
+  for (const venue of mapVenues.values()) {
+    const pin = element("button", venue.marker, "map-venue-pin");
+    pin.type = "button";
+    pin.dataset.venue = venue.id;
+    pin.style.left = (venue.x / 3043) * 100 + "%";
+    pin.style.top = (venue.y / 1408) * 100 + "%";
+    pin.classList.toggle("map-venue-approximate", Boolean(venue.approximate));
+    pin.setAttribute("aria-controls", "map-detail");
+    const shortcut = element("button");
+    shortcut.type = "button";
+    shortcut.dataset.venue = venue.id;
+    shortcut.setAttribute("aria-controls", "map-detail");
+    mapVenuePins.append(pin);
+    mapVenueShortcuts.append(shortcut);
+  }
+}
+
 function renderMap() {
+  const venueMode = buildingNumber === "venues";
+  const selectedVenue = mapVenues.get(venueId);
+  mapBuildingShortcuts.hidden = venueMode;
+  mapVenuePins.hidden = !venueMode;
+  mapVenueShortcuts.hidden = !venueMode;
+  mapVenueCaption.hidden = !venueMode;
+  mapVenueCaption.textContent = selectedVenue
+    ? locationName(selectedVenue.entries[0].location) +
+      (selectedVenue.approximate
+        ? tr(" (approximate location)", "（大致位置）")
+        : "")
+    : tr(
+        "Select a letter to find the venue’s clubs.",
+        "选择字母标记，查看场地的活动。",
+      );
+  for (const button of mapLayerButtons) {
+    button.setAttribute(
+      "aria-pressed",
+      String((button.dataset.mapLayer === "venues") === venueMode),
+    );
+  }
+  for (const venue of mapVenues.values()) {
+    const pin = mapVenuePins.querySelector('[data-venue="' + venue.id + '"]');
+    const shortcut = mapVenueShortcuts.querySelector(
+      '[data-venue="' + venue.id + '"]',
+    );
+    const name = locationName(venue.entries[0].location);
+    const selected = String(venue.id === venueId);
+    pin.setAttribute("aria-pressed", selected);
+    pin.setAttribute(
+      "aria-label",
+      name + (venue.approximate ? tr(" (approximate)", "（大致位置）") : ""),
+    );
+    pin.title = pin.getAttribute("aria-label");
+    shortcut.setAttribute("aria-pressed", selected);
+    shortcut.replaceChildren(
+      element("span", venue.marker, "map-venue-key"),
+      element(
+        "strong",
+        name.replace(" Campus ", " ") +
+          (venue.approximate ? tr(" (approx.)", "（大致）") : ""),
+      ),
+    );
+  }
   for (const marker of mapMarkers) {
     const number = marker.dataset.building;
     const entries = [...campusLocations.get(number).values()].flat();
     const count = new Set(entries.map(({ club }) => club.id)).size;
     marker.setAttribute("aria-expanded", String(number === buildingNumber));
     if (marker.classList.contains("map-pin")) {
+      marker.hidden = venueMode;
       marker.setAttribute("aria-label", buildingName(number));
       marker.replaceChildren(element("strong", number));
     } else {
@@ -117,9 +304,11 @@ function renderMap() {
 
   const title = element(
     "h2",
-    buildingNumber
-      ? buildingName(buildingNumber)
-      : tr("Choose a building or venue", "选择楼栋或场地"),
+    selectedVenue
+      ? locationName(selectedVenue.entries[0].location)
+      : buildingNumber
+        ? buildingName(buildingNumber)
+        : tr("Choose a building or venue", "选择楼栋或场地"),
   );
   title.id = "building-title";
   title.tabIndex = -1;
@@ -138,6 +327,17 @@ function renderMap() {
   }
 
   const floors = campusLocations.get(buildingNumber);
+  if (selectedVenue) {
+    mapDetail.append(element("p", tr(...selectedVenue.note), "map-venue-note"));
+    const all = element(
+      "button",
+      tr("Show all activity venues", "查看全部活动场地"),
+      "map-venue-all",
+    );
+    all.type = "button";
+    all.dataset.mapLayer = "venues";
+    mapDetail.append(all);
+  }
   if (buildingNumber !== "venues") {
     const campus = Number(buildingNumber) >= 7 ? "campus303" : "campus299";
     mapDetail.append(element("p", label(campus), "map-detail-meta"));
@@ -173,7 +373,13 @@ function renderMap() {
     return;
   }
 
-  const entries = [...floors.get(selectedFloor)].sort(
+  const entries = (
+    venueMode
+      ? selectedVenue
+        ? [...selectedVenue.entries]
+        : [...mapVenues.values()].flatMap((venue) => venue.entries)
+      : [...floors.get(selectedFloor)]
+  ).sort(
     (a, b) =>
       a.location.name.localeCompare(b.location.name, undefined, {
         numeric: true,
@@ -192,19 +398,47 @@ function renderMap() {
       link,
       element("span", dayName(meeting.day) + " · " + meetingTime(meeting)),
     );
-    item.append(element("span", locationName(location)), detail);
+    const venue = venuesByName.get(location.name);
+    if (venueMode && !selectedVenue && venue) {
+      const locate = element(
+        "button",
+        locationName(location),
+        "map-venue-locate",
+      );
+      locate.type = "button";
+      locate.dataset.venue = venue.id;
+      item.append(locate, detail);
+    } else {
+      item.append(element("span", locationName(location)), detail);
+    }
     list.append(item);
   }
   rooms.append(list);
 }
 
 function handleMapClick(event) {
+  const layer = event.target.closest("[data-map-layer]");
+  const venue = event.target.closest("[data-venue]");
   const building = event.target.closest("[data-building]");
   const floor = event.target.closest("[data-floor]");
-  if (building) {
+  if (layer) {
+    buildingNumber = layer.dataset.mapLayer === "venues" ? "venues" : "";
+    floorNumber = venueId = "";
+    history.replaceState(null, "", mapHref(buildingNumber));
+    renderMap();
+    if (!layer.isConnected) mapLayerButtons[1].focus();
+  } else if (venue) {
+    buildingNumber = "venues";
+    floorNumber = "";
+    venueId = venue.dataset.venue;
+    history.replaceState(null, "", mapHref(buildingNumber, "", venueId));
+    renderMap();
+    mapVenuePins.querySelector('[data-venue="' + venueId + '"]').focus();
+  } else if (building) {
     const number = building.dataset.building;
     buildingNumber = buildingNumber === number ? "" : number;
     floorNumber = "";
+    venueId = "";
     history.replaceState(null, "", mapHref(buildingNumber));
     renderMap();
     (buildingNumber
@@ -320,6 +554,7 @@ function spinLottery() {
 function initializeFacets() {
   facetNav.hidden = false;
   mapPage.addEventListener("click", handleMapClick);
+  initializeVenueMarkers();
   spinButton.addEventListener("click", spinLottery);
   renderMap();
   renderLottery();
