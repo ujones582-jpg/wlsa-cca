@@ -223,6 +223,7 @@ html[lang="zh-CN"] .facet-lead h1 {
   color: var(--blue);
 }
 .map-pin {
+  --map-pin-size: clamp(30px, 3.5vw, 42px);
   position: absolute;
   display: grid;
   place-items: center;
@@ -260,14 +261,70 @@ html[lang="zh-CN"] .facet-lead h1 {
 .map-pin strong {
   display: grid;
   place-items: center;
-  width: clamp(30px, 3.5vw, 42px);
+  width: var(--map-pin-size);
   aspect-ratio: 1;
   border: 2px solid #fff;
   border-radius: 50%;
   background: #ffdb70;
   color: var(--navy);
-  box-shadow: 0 0 0 2px var(--navy), 0 3px 6px #09275450;
+  box-shadow:
+    0 0 0 2px var(--navy),
+    0 3px 6px #09275450;
   font: 750 clamp(19px, 2.4vw, 30px) / 1 var(--text);
+}
+.map-pin-count {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--map-pin-size) / 2 + 1px);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 4px 7px;
+  border: 1px solid var(--navy);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--navy);
+  box-shadow: 0 2px 4px #09275436;
+  font: 650 clamp(10px, 1vw, 13px) / 1.15 var(--text);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.map-pin-count b {
+  font-size: 1.3em;
+  font-weight: 750;
+}
+.pin-5 .map-pin-count,
+.pin-6 .map-pin-count {
+  left: auto;
+  right: calc(50% + var(--map-pin-size) / 2 + 1px);
+}
+.map-pin[aria-expanded="true"] {
+  z-index: 1;
+}
+.map-pin[aria-expanded="true"] .map-pin-count {
+  background: var(--navy);
+  border-color: #ffd743;
+  color: #fff;
+}
+@media (max-width: 650px) {
+  .map-pin-count {
+    gap: 2px;
+    padding: 3px 4px;
+  }
+  .pin-1 .map-pin-count,
+  .pin-2 .map-pin-count {
+    left: auto;
+    right: calc(50% + var(--map-pin-size) / 2 + 1px);
+  }
+  .pin-3 .map-pin-count {
+    top: calc(50% - 9px);
+  }
+  .pin-5 .map-pin-count {
+    top: calc(50% + var(--map-pin-size) / 2 + 2px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
 }
 .map-pin:hover strong {
   background: #ffedb3;
@@ -275,7 +332,9 @@ html[lang="zh-CN"] .facet-lead h1 {
 .map-pin[aria-expanded="true"] strong {
   background: var(--navy);
   color: #fff;
-  box-shadow: 0 0 0 3px #ffd743, 0 3px 6px #09275450;
+  box-shadow:
+    0 0 0 3px #ffd743,
+    0 3px 6px #09275450;
 }
 .map-shortcuts {
   display: flex;

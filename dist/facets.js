@@ -307,18 +307,27 @@ function renderMap() {
     const number = marker.dataset.building;
     const entries = [...campusLocations.get(number).values()].flat();
     const count = new Set(entries.map(({ club }) => club.id)).size;
+    const countLabel = tr(
+      count + (count === 1 ? " club" : " clubs"),
+      count + " 个社团",
+    );
     marker.setAttribute("aria-expanded", String(number === buildingNumber));
     if (marker.classList.contains("map-pin")) {
       marker.hidden = venueMode;
-      marker.setAttribute("aria-label", buildingName(number));
-      marker.replaceChildren(element("strong", number));
+      marker.setAttribute(
+        "aria-label",
+        buildingName(number) + ", " + countLabel,
+      );
+      const badge = element("span", undefined, "map-pin-count");
+      badge.append(
+        element("b", String(count)),
+        element("span", tr(count === 1 ? "club" : "clubs", "个社团")),
+      );
+      marker.replaceChildren(element("strong", number), badge);
     } else {
       marker.replaceChildren(
         element("strong", buildingName(number)),
-        element(
-          "span",
-          tr(count + (count === 1 ? " club" : " clubs"), count + " 个社团"),
-        ),
+        element("span", countLabel),
       );
     }
   }
