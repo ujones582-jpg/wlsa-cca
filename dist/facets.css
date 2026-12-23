@@ -75,13 +75,10 @@ html[lang="zh-CN"] .facet-lead h1 {
 .campus-plan {
   position: relative;
   width: 100%;
-  aspect-ratio: 3024 / 1702;
-  overflow: hidden;
   background: var(--pale-blue);
 }
 .campus-plan img {
-  position: absolute;
-  inset: -9.52% 0 auto;
+  display: block;
   width: 100%;
   height: auto;
 }
@@ -109,23 +106,23 @@ html[lang="zh-CN"] .facet-lead h1 {
   transform: translate(-50%, -50%);
 }
 .pin-9 {
-  left: 7.95%;
-  top: 32.8%;
+  left: 5.85%;
+  top: 13.05%;
 }
 .pin-3 {
-  left: 54.1%;
-  top: 51.1%;
+  left: 73.33%;
+  top: 43.24%;
 }
 .map-pin strong {
   display: grid;
   place-items: center;
-  width: clamp(19px, 3.5vw, 42px);
+  width: clamp(19px, 2.3vw, 29px);
   aspect-ratio: 1;
   border: 2px solid #fff;
   border-radius: 50%;
   background: var(--navy);
   color: #fff;
-  font: 800 clamp(13px, 2.4vw, 29px) / 1 var(--display);
+  font: 800 clamp(13px, 1.6vw, 21px) / 1 var(--display);
 }
 .map-pin:hover strong,
 .map-pin[aria-expanded="true"] strong {

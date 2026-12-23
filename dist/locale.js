@@ -39,10 +39,10 @@ const labels = {
     "下方房间安排均为示例。",
   ],
   mapAlt: [
-    "WLSA’s full CCA fair map of the 303 and 299 campuses",
-    "WLSA 社团招新全图，包含 303 校区和 299 校区",
+    "WLSA’s campus map of the 303 and 299 campuses",
+    "WLSA 校园地图，包含 303 校区和 299 校区",
   ],
-  mapFullSize: ["Full-size map", "查看原尺寸地图"],
+  mapFullSize: ["Full campus map (PDF)", "查看完整校园地图（PDF）"],
   mapBuildings: ["Buildings", "楼栋"],
   ballNumber: ["Ball", "号码球"],
   lotteryTitle: ["Club lottery", "社团抽签"],
