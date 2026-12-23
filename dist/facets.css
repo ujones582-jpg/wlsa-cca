@@ -260,18 +260,22 @@ html[lang="zh-CN"] .facet-lead h1 {
 .map-pin strong {
   display: grid;
   place-items: center;
-  width: clamp(19px, 2.3vw, 29px);
+  width: clamp(30px, 3.5vw, 42px);
   aspect-ratio: 1;
   border: 2px solid #fff;
   border-radius: 50%;
+  background: #ffdb70;
+  color: var(--navy);
+  box-shadow: 0 0 0 2px var(--navy), 0 3px 6px #09275450;
+  font: 750 clamp(19px, 2.4vw, 30px) / 1 var(--text);
+}
+.map-pin:hover strong {
+  background: #ffedb3;
+}
+.map-pin[aria-expanded="true"] strong {
   background: var(--navy);
   color: #fff;
-  font: 800 clamp(13px, 1.6vw, 21px) / 1 var(--display);
-}
-.map-pin:hover strong,
-.map-pin[aria-expanded="true"] strong {
-  border-color: #ffd743;
-  background: var(--blue);
+  box-shadow: 0 0 0 3px #ffd743, 0 3px 6px #09275450;
 }
 .map-shortcuts {
   display: flex;
